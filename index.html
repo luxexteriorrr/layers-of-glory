@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of Glory</title>
 <style>
-  /* catalogue nav: plain Zerko on a white strip, no boxes; active = hairline underline, counts as small figures */
+  /* nav: Cavadini-style grey strips (white chip = active) set in Zerko 13px sentence case, counts on filters */
   /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
   @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
   html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
-  .bar { position: fixed; left: 0; right: 0; z-index: 2; display: flex; gap: 22px; padding: 16px 20px; background: #fff; font-size: 13px; }
-  .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: nowrap; cursor: pointer; }
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px; font-size: 13px;
+         background: rgb(224 224 224 / 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 9px 16px 8px; white-space: nowrap; cursor: pointer; }
   .bar > span#filters, .bar > span#pages { display: contents; }
-  .bar > .on, .bar > span > .on { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .bar > .on, .bar > span > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   .bar sup { font-size: 8px; line-height: 0; margin-left: 1px; vertical-align: 6px; }
-  #top > :first-child, #itemtitle { margin-right: auto; cursor: default; }  /* name / title left, the rest right */
-  #reqscan { margin-left: auto; }                                /* item page: pages left, requests right */
-  #top { top: 0; }
-  #bottom { bottom: 0; }
+  #top > :first-child, #itemtitle { cursor: default; }
+  #top { top: 16px; }
+  #bottom { bottom: 16px; }
   [hidden] { display: none !important; }
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
   #scroller { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
@@ -53,7 +53,8 @@
   #info dt { text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
   #info dd { margin: 0 0 10px; }
   #itembar, #itemtop { display: none; }
-  #itemtop { top: 0; }
+  #itemtop { top: 16px; }
+  #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
   body[data-view="item"] #viewer { display: flex; }
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
