@@ -19,8 +19,11 @@
   #top { top: 16px; }
   #bottom { bottom: 16px; }
   [hidden] { display: none !important; }
+  /* Lenis (smooth scroll, as on the LOTV trial theme) */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-stopped { overflow: clip; }
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
-  #scroller { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #scroller { height: 100vh; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   #scroller::-webkit-scrollbar { display: none; }
   #track { height: 100%; }
   #stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; }
@@ -164,8 +167,6 @@ function render() {
 let queued = false;
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
 scroller.addEventListener('scroll', schedule, { passive: true });
-// vertical wheel scrolls the shelf sideways on desktop
-scroller.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 addEventListener('resize', size);
 // Shelf / Grid toggle, kept in the URL hash so a reload stays on the same view
 let list = 'shelf', current = null, page = 0;  // list = the view an item was opened from
@@ -217,6 +218,19 @@ for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () =>
 addEventListener('hashchange', setView);
 setView();
 size();
+</script>
+<!-- Smooth scroll: Lenis, as on the LOTV trial theme. Desktop only; phones keep native scrolling. -->
+<script src="https://unpkg.com/lenis@1/dist/lenis.min.js"></script>
+<script>
+if (window.Lenis) {
+  // page scroll (Grid, Index); leaves the shelf to its own instance
+  new Lenis({ autoRaf: true, prevent: node => node instanceof Element && !!node.closest('#scroller') });
+  // shelf: sideways, and a vertical wheel scrolls it sideways too
+  new Lenis({ autoRaf: true, wrapper: scroller, content: track, orientation: 'horizontal', gestureOrientation: 'both' });
+} else {
+  // fallback if the CDN fails: vertical wheel scrolls the shelf sideways
+  scroller.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
 </script>
 </body>
 </html>
