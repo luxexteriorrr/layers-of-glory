@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of Glory</title>
 <style>
-  /* feel after simonecavadini.com: white, Helvetica 11px caps, segmented bars top and bottom */
-  html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
+  /* feel after simonecavadini.com: white, 11px caps, segmented bars top and bottom */
+  /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
+  @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
+  html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
   .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px;
          background: rgb(224 224 224 / 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .bar > * { font: inherit; color: inherit; background: none; border: 0; padding: 10px 20px 9px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
-  .bar > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+  .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 20px 9px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+  .bar > .on, .bar > span > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   #top { top: 16px; }
   #bottom { bottom: 16px; }
   #caption { min-width: 22ch; text-align: center; }
@@ -52,8 +54,6 @@
   #itembar, #itemtop { display: none; }
   #itemtop { top: 16px; }
   .bar button { cursor: pointer; }
-  #pages > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
-  #pages > button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 16px 9px; }
   #infobtn.on { background: #fff; }
   body[data-view="item"] #viewer { display: flex; }
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
