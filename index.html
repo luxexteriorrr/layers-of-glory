@@ -64,7 +64,7 @@ items.forEach(it => {
   stage.appendChild(it.el);
 });
 
-let mm, pointerX = null;
+let mm;
 function size() {
   mm = Math.min(innerHeight * 0.55 / 330, 2.2);  // px per mm, one scale for everything (true relative size)
   let x = 0;
@@ -84,8 +84,8 @@ function size() {
 
 function render() {
   const vw = innerWidth;
-  // focus point on the flat shelf: scroll position, nudged by the pointer when one is hovering
-  const u = scroller.scrollLeft + (pointerX ?? vw / 2) - vw / 2;
+  // focus point on the flat shelf = the screen centre
+  const u = scroller.scrollLeft;
   let x = 0, shift = 0, focused = null, best = 0;
   for (const it of items) {
     const d = Math.abs(it.rest - u), r = REACH * it.W;
@@ -100,7 +100,7 @@ function render() {
     x += it.slot + GAP;
     if (f > best) { best = f; focused = it; }
   }
-  const offset = (pointerX ?? vw / 2) - (u + shift);
+  const offset = vw / 2 - (u + shift);
   for (const it of items) {
     // pushed back by half its depth so every spine sits in the same plane (true scale at rest)
     it.el.style.transform = `translateX(${it.x + offset}px) translateZ(${-it.W / 2}px) rotateY(${-it.a}rad)`;
@@ -113,9 +113,6 @@ const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(() 
 scroller.addEventListener('scroll', schedule, { passive: true });
 // vertical wheel scrolls the shelf sideways on desktop
 scroller.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-// mouse only: the item under the cursor turns; touch keeps the centre as the focus
-scroller.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pointerX = e.clientX; schedule(); } });
-scroller.addEventListener('pointerleave', () => { pointerX = null; schedule(); });
 addEventListener('resize', size);
 size();
 </script>
