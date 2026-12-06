@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of Glory</title>
 <style>
-  /* feel after simonecavadini.com: white, 11px caps, segmented bars top and bottom */
+  /* catalogue nav: plain Zerko on a white strip, no boxes; active = hairline underline, counts as small figures */
   /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
   @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
   html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
-  .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px;
-         background: rgb(224 224 224 / 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 20px 9px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
-  .bar > .on, .bar > span > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
-  #top { top: 16px; }
-  #bottom { bottom: 16px; }
+  .bar { position: fixed; left: 0; right: 0; z-index: 2; display: flex; gap: 22px; padding: 16px 20px; background: #fff; font-size: 13px; }
+  .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 0; white-space: nowrap; cursor: pointer; }
+  .bar > span#filters, .bar > span#pages { display: contents; }
+  .bar > .on, .bar > span > .on { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .bar sup { font-size: 8px; line-height: 0; margin-left: 1px; vertical-align: 6px; }
+  #top > :first-child, #itemtitle { margin-right: auto; cursor: default; }  /* name / title left, the rest right */
+  #reqscan { margin-left: auto; }                                /* item page: pages left, requests right */
+  #top { top: 0; }
+  #bottom { bottom: 0; }
   [hidden] { display: none !important; }
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
   #scroller { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
@@ -50,9 +53,8 @@
   #info dt { text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
   #info dd { margin: 0 0 10px; }
   #itembar, #itemtop { display: none; }
-  #itemtop { top: 16px; }
+  #itemtop { top: 0; }
   .bar button { cursor: pointer; }
-  #infobtn.on { background: #fff; }
   body[data-view="item"] #viewer { display: flex; }
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
@@ -72,7 +74,7 @@
 </head>
 <body>
 <nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button></nav>
-<nav class="bar" id="itemtop"><button id="close">Close</button><span class="on" id="itemtitle"></span><button id="infobtn">Information</button></nav>
+<nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
 <nav class="bar" id="bottom"><span id="filters" style="display:contents"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
@@ -106,11 +108,12 @@ const stage = document.getElementById('stage'), track = document.getElementById(
 let filter = 'All';
 const filtersEl = document.getElementById('filters');
 function drawFilters() {
-  filtersEl.innerHTML = ['All', ...kinds.map(k => k[0])].map(k => `<button class="${k === filter ? 'on' : ''}" data-k="${k}">${k}</button>`).join('');
+  filtersEl.innerHTML = ['All', ...kinds.map(k => k[0])].map(k => `<button class="${k === filter ? 'on' : ''}" data-k="${k}">${k}<sup>${k === 'All' ? items.length : items.filter(it => it.kind === k).length}</sup></button>`).join('');
 }
 filtersEl.onclick = e => {
-  if (!e.target.dataset.k) return;
-  filter = e.target.dataset.k; drawFilters();
+  const k = e.target.closest('[data-k]')?.dataset.k;
+  if (!k) return;
+  filter = k; drawFilters();
   for (const it of items) it.el.hidden = it.cell.hidden = it.row.hidden = filter !== 'All' && it.kind !== filter;
   scroller.scrollLeft = 0; size();
 };
