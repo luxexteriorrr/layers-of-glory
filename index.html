@@ -29,15 +29,41 @@
   .cell .cover { box-sizing: border-box; overflow: hidden; }
   .cell p { margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.08em; }
   body[data-view="grid"] #grid { display: grid; }
-  body[data-view="grid"] #scroller, body[data-view="grid"] #caption { display: none; }
+  body[data-view="grid"] #scroller, body[data-view="index"] #scroller { display: none; }
+  /* index view: plain text list */
+  #index { display: none; width: 100%; border-collapse: collapse; margin: 100px 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  #index td { padding: 9px 20px 8px; border-top: 1px solid #e5e5e5; white-space: nowrap; }
+  #index td:last-child { width: 100%; }
+  #index tr { cursor: pointer; }
+  #index tr:hover td { background: #f2f2f2; }
+  body[data-view="index"] #index { display: table; }
+  .item, .cell .cover { cursor: pointer; }
+  .bar a { text-decoration: none; }
+  /* item view: a white layer over the list (so the shelf keeps its scroll), one image at a time */
+  #viewer { display: none; position: fixed; inset: 0; z-index: 1; background: #fff; align-items: center; justify-content: center; cursor: pointer; }
+  #viewer .img { box-sizing: border-box; padding: 14px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; overflow: hidden; }
+  /* placeholder spread: two pages with grey text lines and a gutter */
+  #viewer .spread { background: repeating-linear-gradient(#f4f2ec 0 10px, #ddd 10px 13px) content-box, linear-gradient(90deg, transparent 49.8%, #ccc 49.8% 50.2%, transparent 50.2%), #f4f2ec; padding: 9% 7%; }
+  #info { display: none; position: fixed; z-index: 2; left: 20px; top: 76px; width: 260px; line-height: 1.5; }
+  #info dt { text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  #info dd { margin: 0 0 10px; }
+  #itembar { display: none; }
+  body[data-view="item"] #viewer { display: flex; }
+  body[data-view="item"] #itembar { display: flex; }
+  body[data-view="item"] #bottom { display: none; }
+  body[data-view="item"][data-info] #info { display: block; }
 </style>
 </head>
 <body>
-<!-- shortcut: Information does nothing yet -->
-<nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button>Information</button></nav>
+<nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button><button id="infobtn">Information</button></nav>
 <nav class="bar" id="bottom"><span id="count"></span><span class="on" id="caption"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
+<table id="index"></table>
+<div id="viewer"></div>
+<dl id="info"></dl>
+<!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
+<nav class="bar" id="itembar"><span id="page"></span><span class="on" id="itemtitle"></span><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -72,6 +98,11 @@ items.forEach(it => {
   it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p>${it.title.slice(-2)}</p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
   document.getElementById('grid').appendChild(it.cell);
+  it.n = it.title.slice(-2);
+  it.year = 1960 + (+it.n * 7) % 60;  // shortcut: placeholder year
+  const row = document.getElementById('index').insertRow();
+  row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.kind}</td><td>${it.year}</td><td>${Math.round(it.h)} × ${Math.round(it.w)} mm</td>`;
+  it.el.onclick = it.cell.firstChild.onclick = row.onclick = () => { location.hash = 'item/' + it.n; };
 });
 
 function size() {
@@ -104,11 +135,49 @@ scroller.addEventListener('scroll', schedule, { passive: true });
 scroller.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 addEventListener('resize', size);
 // Shelf / Grid toggle, kept in the URL hash so a reload stays on the same view
+let list = 'shelf', current = null, page = 0;  // list = the view an item was opened from
 function setView() {
-  const v = location.hash === '#grid' ? 'grid' : 'shelf';
+  const m = location.hash.match(/^#item\/(\d+)$/);
+  current = m && items.find(it => it.n === m[1]);
+  const v = current ? 'item' : ['#grid', '#index'].includes(location.hash) ? location.hash.slice(1) : 'shelf';
+  if (v !== 'item') list = v;
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
+  if (current) { page = 0; showItem(); }
 }
+
+// Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
+const viewer = document.getElementById('viewer');
+const pages = it => [
+  { w: it.w, h: it.h, cls: '', text: `${it.title}<br>${it.kind}` },
+  { w: Math.max(it.t, 1.5), h: it.h, cls: '', text: '' },
+  ...[1, 2, 3].map(() => ({ w: it.w * 2, h: it.h, cls: 'spread', text: '' })),
+];
+function showItem() {
+  const it = current, all = pages(it), pg = all[page];
+  const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
+  viewer.innerHTML = `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg}">${pg.text}</div>`;
+  document.getElementById('page').textContent = `${page + 1}/${all.length}`;
+  document.getElementById('itemtitle').textContent = it.title;
+  const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
+  document.getElementById('reqscan').href = subj('scan request');
+  document.getElementById('borrow').href = subj('borrow');
+  // shortcut: placeholder metadata until the real catalogue exists
+  document.getElementById('info').innerHTML = [
+    ['Title', it.title], ['Type', it.kind], ['Year', it.year], ['Publisher', '—'], ['Design', '—'],
+    ['Size', `${Math.round(it.h)} × ${Math.round(it.w)} × ${it.t.toFixed(1)} mm`],
+    ['Note', 'Why it is in the collection, in a few lines.'],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+viewer.onclick = () => { page = (page + 1) % pages(current).length; showItem(); };
+document.getElementById('infobtn').onclick = () => { document.body.toggleAttribute('data-info'); };
+addEventListener('keydown', e => {
+  if (!current) return;
+  if (e.key === 'Escape') location.hash = list;
+  if (e.key === 'ArrowRight') viewer.onclick();
+  if (e.key === 'ArrowLeft') { page = (page + pages(current).length - 1) % pages(current).length; showItem(); }
+});
+addEventListener('resize', () => { if (current) showItem(); });
 for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () => { location.hash = b.dataset.view; };
 addEventListener('hashchange', setView);
 setView();
