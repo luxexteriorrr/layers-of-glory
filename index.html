@@ -14,6 +14,8 @@
   #top { top: 16px; }
   #bottom { bottom: 16px; }
   #caption { min-width: 22ch; text-align: center; }
+  [hidden] { display: none !important; }
+  body:not([data-view="shelf"]) #caption { display: none; }
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
   #scroller { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   #scroller::-webkit-scrollbar { display: none; }
@@ -47,10 +49,15 @@
   #info { display: none; position: fixed; z-index: 2; left: 20px; top: 76px; width: 260px; line-height: 1.5; }
   #info dt { text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
   #info dd { margin: 0 0 10px; }
-  #itembar { display: none; }
+  #itembar, #itemtop { display: none; }
+  #itemtop { top: 16px; }
+  .bar button { cursor: pointer; }
+  #pages > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+  #pages > button { font: inherit; color: inherit; background: none; border: 0; padding: 10px 16px 9px; }
+  #infobtn.on { background: #fff; }
   body[data-view="item"] #viewer { display: flex; }
-  body[data-view="item"] #itembar { display: flex; }
-  body[data-view="item"] #bottom { display: none; }
+  body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
+  body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
   /* motion: CSS only, transform + opacity, off for reduced motion */
   .item { transform: translate(var(--x), var(--lift, 0)); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
@@ -66,15 +73,16 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button><button id="infobtn">Information</button></nav>
-<nav class="bar" id="bottom"><span id="count"></span><span class="on" id="caption"></span></nav>
+<nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button></nav>
+<nav class="bar" id="itemtop"><button id="close">Close</button><span class="on" id="itemtitle"></span><button id="infobtn">Information</button></nav>
+<nav class="bar" id="bottom"><span id="filters" style="display:contents"></span><span id="caption"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
 <table id="index"></table>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
-<nav class="bar" id="itembar"><span id="page"></span><span class="on" id="itemtitle"></span><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav>
+<nav class="bar" id="itembar"><span id="pages" style="display:contents"></span><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -97,7 +105,19 @@ const items = Array.from({ length: 40 }, (_, i) => {
 const GAP = 2;                          // px between spines
 const stage = document.getElementById('stage'), track = document.getElementById('track'), scroller = document.getElementById('scroller');
 const caption = document.getElementById('caption');
-document.getElementById('count').textContent = `1–${items.length}`;
+// type filter in the bottom bar; applies to Shelf, Grid and Index
+let filter = 'All';
+const filtersEl = document.getElementById('filters');
+function drawFilters() {
+  filtersEl.innerHTML = ['All', ...kinds.map(k => k[0])].map(k => `<button class="${k === filter ? 'on' : ''}" data-k="${k}">${k}</button>`).join('');
+}
+filtersEl.onclick = e => {
+  if (!e.target.dataset.k) return;
+  filter = e.target.dataset.k; drawFilters();
+  for (const it of items) it.el.hidden = it.cell.hidden = it.row.hidden = filter !== 'All' && it.kind !== filter;
+  scroller.scrollLeft = 0; size();
+};
+drawFilters();
 
 items.forEach(it => {
   it.el = document.createElement('div'); it.el.className = 'item';
@@ -112,6 +132,7 @@ items.forEach(it => {
   it.n = it.title.slice(-2);
   it.year = 1960 + (+it.n * 7) % 60;  // shortcut: placeholder year
   const row = document.getElementById('index').insertRow();
+  it.row = row;
   row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.kind}</td><td>${it.year}</td><td>${Math.round(it.h)} × ${Math.round(it.w)} mm</td>`;
   it.el.onclick = it.cell.firstChild.onclick = row.onclick = () => { location.hash = 'item/' + it.n; };
 });
@@ -120,6 +141,7 @@ function size() {
   const mm = Math.min(innerHeight * 0.55 / 330, 2.2);  // px per mm, one scale for everything (true relative size)
   let x = 0;
   for (const it of items) {
+    if (it.el.hidden) continue;
     const t = Math.max(it.t * mm, 3);
     it.rest = x + t / 2;  // centre on the shelf
     Object.assign(it.el.style, { width: t + 'px', height: it.h * mm + 'px' });
@@ -136,7 +158,7 @@ function size() {
 function render() {
   const u = scroller.scrollLeft;  // shelf position under the screen centre
   stage.style.setProperty('--off', innerWidth / 2 - u + 'px');  // one write moves the whole shelf
-  const focused = items.reduce((a, b) => Math.abs(b.rest - u) < Math.abs(a.rest - u) ? b : a);
+  const focused = items.filter(it => !it.el.hidden).reduce((a, b) => Math.abs(b.rest - u) < Math.abs(a.rest - u) ? b : a);
   caption.textContent = `${focused.title} — ${Math.round(focused.h)} × ${Math.round(focused.w)} mm`;
 }
 
@@ -169,7 +191,7 @@ function showItem() {
   const it = current, all = pages(it), pg = all[page];
   const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
   viewer.innerHTML = `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg}">${pg.text}</div>`;
-  document.getElementById('page').textContent = `${page + 1}/${all.length}`;
+  document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = it.title;
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
   document.getElementById('reqscan').href = subj('scan request');
@@ -182,7 +204,9 @@ function showItem() {
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
 viewer.onclick = () => { page = (page + 1) % pages(current).length; showItem(); };
-document.getElementById('infobtn').onclick = () => { document.body.toggleAttribute('data-info'); };
+document.getElementById('infobtn').onclick = e => { e.currentTarget.classList.toggle('on', document.body.toggleAttribute('data-info')); };
+document.getElementById('close').onclick = () => { location.hash = list; };
+document.getElementById('pages').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; showItem(); } };
 addEventListener('keydown', e => {
   if (!current) return;
   if (e.key === 'Escape') location.hash = list;
