@@ -23,13 +23,22 @@
   .face { position: absolute; left: 0; bottom: 0; box-sizing: border-box; overflow: hidden; backface-visibility: hidden; }
   .spine span { position: absolute; left: 50%; top: 8px; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; }
   .cover { padding: 10px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; }
+  /* grid view: covers at true relative scale, bottom-aligned in equal cells, label underneath */
+  #grid { display: none; box-sizing: border-box; padding: 100px 10px 100px; gap: 56px 10px;
+          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .cell .cover { box-sizing: border-box; overflow: hidden; }
+  .cell p { margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  body[data-view="grid"] #grid { display: grid; }
+  body[data-view="grid"] #scroller, body[data-view="grid"] #caption { display: none; }
 </style>
 </head>
 <body>
-<!-- shortcut: Index / Information do nothing yet -->
-<nav class="bar" id="top"><span class="on">Layers of Glory</span><button>Index</button><button>Information</button></nav>
+<!-- shortcut: Information does nothing yet -->
+<nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button>Information</button></nav>
 <nav class="bar" id="bottom"><span id="count"></span><span class="on" id="caption"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
+<div id="grid"></div>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -62,6 +71,11 @@ items.forEach(it => {
   [it.spine, it.cover] = it.el.children;
   for (const f of it.el.children) { f.style.background = it.bg; f.style.color = it.fg; }
   stage.appendChild(it.el);
+  // grid cell: the same cover, flat
+  it.cell = document.createElement('div'); it.cell.className = 'cell';
+  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p>${it.title.slice(-2)}</p>`;
+  Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
+  document.getElementById('grid').appendChild(it.cell);
 });
 
 let mm;
@@ -75,6 +89,8 @@ function size() {
     it.el.style.height = h + 'px';
     Object.assign(it.spine.style, { width: t + 'px', height: h + 'px', transform: `translateX(${-t / 2}px) translateZ(${w / 2}px)` });
     Object.assign(it.cover.style, { width: w + 'px', height: h + 'px', transform: `translateX(${-w / 2}px) rotateY(90deg) translateZ(${t / 2}px)` });
+    const g = 200 / 330;  // grid: px per mm, tallest item (330 mm) = 200 px
+    Object.assign(it.cell.firstChild.style, { width: it.w * g + 'px', height: it.h * g + 'px' });
   }
   const restLength = x;
   // scroll length = flat shelf length, so the focus point travels from the first spine to the last
@@ -114,6 +130,15 @@ scroller.addEventListener('scroll', schedule, { passive: true });
 // vertical wheel scrolls the shelf sideways on desktop
 scroller.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 addEventListener('resize', size);
+// Shelf / Grid toggle, kept in the URL hash so a reload stays on the same view
+function setView() {
+  const v = location.hash === '#grid' ? 'grid' : 'shelf';
+  document.body.dataset.view = v;
+  for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
+}
+for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () => { location.hash = b.dataset.view; };
+addEventListener('hashchange', setView);
+setView();
 size();
 </script>
 </body>
