@@ -25,6 +25,8 @@
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
   #scroller { height: 100vh; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   #scroller::-webkit-scrollbar { display: none; }
+  html { scrollbar-width: none; }               /* page scrollbar hidden too (Grid, Index) */
+  html::-webkit-scrollbar { display: none; }
   #track { height: 100%; }
   #stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; }
   .item { position: absolute; bottom: 30vh; left: var(--off, 0); box-sizing: border-box; overflow: hidden; }
