@@ -52,6 +52,17 @@
   body[data-view="item"] #itembar { display: flex; }
   body[data-view="item"] #bottom { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
+  /* motion: CSS only, transform + opacity, off for reduced motion */
+  .item { transform: translate(var(--x), var(--lift, 0)); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  .item:hover { --lift: -14px; }
+  .cell .cover { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  .cell .cover:hover { transform: translateY(-6px); }
+  #index td { transition: background .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  #scroller, #grid, #index, #info { animation: fade .4s ease-out; }
+  #viewer .img { animation: rise .45s cubic-bezier(.2, .7, .2, 1); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -111,7 +122,8 @@ function size() {
   for (const it of items) {
     const t = Math.max(it.t * mm, 3);
     it.rest = x + t / 2;  // centre on the shelf
-    Object.assign(it.el.style, { width: t + 'px', height: it.h * mm + 'px', transform: `translateX(${x}px)` });
+    Object.assign(it.el.style, { width: t + 'px', height: it.h * mm + 'px' });
+    it.el.style.setProperty('--x', x + 'px');
     x += t + GAP;
     const g = 200 / 330;  // grid: px per mm, tallest item (330 mm) = 200 px
     Object.assign(it.cell.firstChild.style, { width: it.w * g + 'px', height: it.h * g + 'px' });
