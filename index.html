@@ -14,6 +14,13 @@
   .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 9px 16px 8px; white-space: nowrap; cursor: pointer; }
   .bar > span#filters, .bar > span#pages { display: contents; }
   .bar > .on, .bar > span > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+  /* phones: never wider than the screen; tighter type and padding, and the bar scrolls sideways if it still doesn't fit */
+  .bar { box-sizing: border-box; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
+  .bar::-webkit-scrollbar { display: none; }
+  @media (max-width: 600px) {
+    .bar { font-size: 12px; }
+    .bar > *, .bar > span > button { padding: 9px 8px 8px; }
+  }
   .bar sup { font-size: 8px; line-height: 0; margin-left: 1px; vertical-align: 6px; }
   #top > :first-child, #itemtitle { cursor: default; }
   #top { top: 16px; }
