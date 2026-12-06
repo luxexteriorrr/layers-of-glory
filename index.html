@@ -15,9 +15,7 @@
   .bar > .on, .bar > span > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   #top { top: 16px; }
   #bottom { bottom: 16px; }
-  #caption { min-width: 22ch; text-align: center; }
   [hidden] { display: none !important; }
-  body:not([data-view="shelf"]) #caption { display: none; }
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
   #scroller { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   #scroller::-webkit-scrollbar { display: none; }
@@ -75,7 +73,7 @@
 <body>
 <nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button></nav>
 <nav class="bar" id="itemtop"><button id="close">Close</button><span class="on" id="itemtitle"></span><button id="infobtn">Information</button></nav>
-<nav class="bar" id="bottom"><span id="filters" style="display:contents"></span><span id="caption"></span></nav>
+<nav class="bar" id="bottom"><span id="filters" style="display:contents"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
 <table id="index"></table>
@@ -104,7 +102,6 @@ const items = Array.from({ length: 40 }, (_, i) => {
 
 const GAP = 2;                          // px between spines
 const stage = document.getElementById('stage'), track = document.getElementById('track'), scroller = document.getElementById('scroller');
-const caption = document.getElementById('caption');
 // type filter in the bottom bar; applies to Shelf, Grid and Index
 let filter = 'All';
 const filtersEl = document.getElementById('filters');
@@ -158,8 +155,6 @@ function size() {
 function render() {
   const u = scroller.scrollLeft;  // shelf position under the screen centre
   stage.style.setProperty('--off', innerWidth / 2 - u + 'px');  // one write moves the whole shelf
-  const focused = items.filter(it => !it.el.hidden).reduce((a, b) => Math.abs(b.rest - u) < Math.abs(a.rest - u) ? b : a);
-  caption.textContent = `${focused.title} — ${Math.round(focused.h)} × ${Math.round(focused.w)} mm`;
 }
 
 let queued = false;
