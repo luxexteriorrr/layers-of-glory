@@ -5,23 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of Glory</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 13px/1.3 "Helvetica Neue", Arial, sans-serif; }
-  header { position: fixed; top: 0; left: 0; right: 0; padding: 16px 20px; z-index: 2; pointer-events: none; }
-  #caption { position: fixed; left: 20px; bottom: 16px; z-index: 2; }
+  /* feel after simonecavadini.com: white, Helvetica 11px caps, segmented bars top and bottom */
+  html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px;
+         background: rgb(224 224 224 / 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .bar > * { font: inherit; color: inherit; background: none; border: 0; padding: 10px 20px 9px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+  .bar > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+  #top { top: 16px; }
+  #bottom { bottom: 16px; }
+  #caption { min-width: 22ch; text-align: center; }
   /* native horizontal scroll; the stage stays put (sticky) and JS lays the items out */
   #scroller { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   #scroller::-webkit-scrollbar { display: none; }
   #track { height: 100%; }
   #stage { position: sticky; left: 0; width: 100vw; height: 100%; perspective: 2400px; overflow: hidden; }
-  .item { position: absolute; bottom: 22vh; transform-style: preserve-3d; }
+  .item { position: absolute; bottom: 30vh; transform-style: preserve-3d; }
   .face { position: absolute; left: 0; bottom: 0; box-sizing: border-box; overflow: hidden; backface-visibility: hidden; }
-  .spine span { position: absolute; left: 50%; top: 8px; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); white-space: nowrap; font-size: 11px; }
-  .cover { padding: 10px; font-size: 14px; }
+  .spine span { position: absolute; left: 50%; top: 8px; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; }
+  .cover { padding: 10px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; }
 </style>
 </head>
 <body>
-<header>Layers of Glory</header>
-<div id="caption"></div>
+<!-- shortcut: Index / Information do nothing yet -->
+<nav class="bar" id="top"><span class="on">Layers of Glory</span><button>Index</button><button>Information</button></nav>
+<nav class="bar" id="bottom"><span id="count"></span><span class="on" id="caption"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
@@ -32,7 +39,7 @@ const kinds = [
   ['Ephemera',  [100, 300], [1, 1.5], [70, 210]],
   ['Specimen',  [150, 297], [3, 12],  [105, 210]],
 ];
-const colours = ['#e8e4da', '#1d1d1d', '#c9c2b0', '#d23a2a', '#e9e07a', '#3b4a63', '#8a7a62', '#f2f0ea', '#6d8a6a', '#b88a5a'];
+const colours = ['#e3ded2', '#1d1d1d', '#c9c2b0', '#d23a2a', '#e9e07a', '#3b4a63', '#8a7a62', '#d8d4c8', '#6d8a6a', '#b88a5a'];  // no near-whites: they vanish on the white page
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const range = ([a, b]) => a + rnd() * (b - a);
 const items = Array.from({ length: 40 }, (_, i) => {
@@ -47,6 +54,7 @@ const REACH = 0.6;                      // focus falloff, as a multiple of the f
 const GAP = 2;                          // px between items at rest
 const stage = document.getElementById('stage'), track = document.getElementById('track'), scroller = document.getElementById('scroller');
 const caption = document.getElementById('caption');
+document.getElementById('count').textContent = `1–${items.length}`;
 
 items.forEach(it => {
   it.el = document.createElement('div'); it.el.className = 'item';
@@ -97,7 +105,7 @@ function render() {
     // pushed back by half its depth so every spine sits in the same plane (true scale at rest)
     it.el.style.transform = `translateX(${it.x + offset}px) translateZ(${-it.W / 2}px) rotateY(${-it.a}rad)`;
   }
-  caption.textContent = focused && best > 0.5 ? `${focused.title} · ${Math.round(focused.h)} × ${Math.round(focused.w)} mm` : '';
+  caption.textContent = focused && best > 0.5 ? `${focused.title} — ${Math.round(focused.h)} × ${Math.round(focused.w)} mm` : 'Scroll';
 }
 
 let queued = false;
