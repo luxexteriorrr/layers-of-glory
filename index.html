@@ -118,7 +118,7 @@
   #itemtop { top: 16px; }
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
-  body[data-view="item"] #viewer { display: grid; place-items: center; }
+  body[data-view="item"] #viewer { display: grid; place-items: center; touch-action: pan-y pinch-zoom; }  /* sideways drags are ours, not Safari's */
   #viewer > .img { grid-area: 1 / 1; }  /* old and new image share one cell, so they can crossfade */
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
@@ -443,12 +443,15 @@ viewer.addEventListener('touchmove', e => {
   dx = e.touches[0].clientX - sx;
   if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) shown().style.translate = dx + 'px 0';
 }, { passive: true });
+const snapBack = () => { const img = shown(); sx = null; if (!img) return;
+  img.style.transition = 'translate .35s cubic-bezier(.2, .7, .2, 1), opacity .35s ease-out'; img.style.translate = ''; };
+viewer.addEventListener('touchcancel', () => { if (sx !== null) snapBack(); });  // iOS took the gesture: don't leave the image stuck mid-drag
 viewer.addEventListener('touchend', e => {
   if (!current || sx === null) return;
+  if (Math.abs(dx) > 10) e.preventDefault();  // a drag is never also a tap (that turned the page while it snapped back)
+  if (Math.abs(dx) < 50) return snapBack();   // short drag: snap back; a real tap (under 10px) still turns the page
   const img = shown(); sx = null;
   img.style.transition = 'translate .35s cubic-bezier(.2, .7, .2, 1), opacity .35s ease-out';
-  if (Math.abs(dx) < 50) { img.style.translate = ''; return; }  // a tap or a short drag: snap back (a tap still turns the page)
-  e.preventDefault();  // no click after a swipe
   const step = dx < 0 ? 1 : -1, n = pages(current).length;
   img.style.translate = (dx < 0 ? -1 : 1) * innerWidth + 'px 0';
   page = (page + step + n) % n; showItem();
