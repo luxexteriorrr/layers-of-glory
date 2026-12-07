@@ -44,8 +44,10 @@
   .item span { position: absolute; left: 50%; top: 8px; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; }
   .cover { padding: 10px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; }
   /* grid view: covers at true relative scale, bottom-aligned in equal cells, label underneath */
-  #grid { display: none; box-sizing: border-box; padding: 100px 10px 100px; gap: 56px 10px;
-          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  /* grid spacing: 40px margins and column gutters, 72px between rows; clear of the top and bottom bars */
+  #grid { display: none; box-sizing: border-box; padding: 110px 40px 130px; gap: 72px 40px;
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  @media (max-width: 600px) { #grid { padding: 90px 20px 110px; gap: 48px 20px; grid-template-columns: repeat(2, 1fr); } }
   .cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
   .cell .cover { box-sizing: border-box; overflow: hidden; }
   .cell p { margin: 12px 0 0; font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
