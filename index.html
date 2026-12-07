@@ -263,7 +263,12 @@ function setView() {
   if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && v !== 'index' && v !== 'item') arrive(v);
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
-  if (current) { page = 0; showItem(); }
+  if (current) {
+    page = 0;
+    document.body.removeAttribute('data-info');  // each book opens on its scan, Information closed
+    document.getElementById('infobtn').classList.remove('on');
+    showItem();
+  }
   slide();
 }
 
