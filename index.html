@@ -97,7 +97,8 @@
   body[data-view="resitem"] #itemtop, body[data-view="resitem"] #resbar { display: flex; }
   body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
   #resbar { display: none; bottom: 16px; }
-  #viewer .img.rpdf { padding: 0; width: min(720px, 86vw); height: calc(100vh - 180px); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; text-transform: none; letter-spacing: 0; }
+  /* PDF: no box; the whole screen scrolls, pages in a centred column, the bars sit on top of them */
+  #viewer .img.rpdf { box-sizing: border-box; width: 100vw; height: 100vh; padding: 80px calc((100vw - min(720px, 86vw)) / 2); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; text-transform: none; letter-spacing: 0; }
   #viewer .rpdf::-webkit-scrollbar { display: none; }
   #viewer .rpdf canvas { display: block; flex: none; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }  /* a sheet on white, like the covers */
   #viewer .img.rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
@@ -356,7 +357,7 @@ async function renderPdf(box, url) {
     if (!box.isConnected) return doc.destroy();
     const draw = async c => {
       const page = await doc.getPage(+c.dataset.p), base = page.getViewport({ scale: 1 });
-      const vp = page.getViewport({ scale: box.clientWidth * devicePixelRatio / base.width });
+      const vp = page.getViewport({ scale: c.clientWidth * devicePixelRatio / base.width });
       c.style.aspectRatio = `${base.width} / ${base.height}`;
       c.width = vp.width; c.height = vp.height;
       c.task = page.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp });
