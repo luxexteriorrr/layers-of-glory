@@ -97,7 +97,9 @@
   body[data-view="resitem"] #itemtop, body[data-view="resitem"] #resbar { display: flex; }
   body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
   #resbar { display: none; bottom: 16px; }
-  #viewer .rpdf { padding: 0; border: 0; width: min(900px, 86vw); height: calc(100vh - 180px); background: #eee; }
+  #viewer .rpdf { padding: 0; width: min(720px, 86vw); height: calc(100vh - 180px); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; text-transform: none; letter-spacing: 0; }
+  #viewer .rpdf::-webkit-scrollbar { display: none; }
+  #viewer .rpdf canvas { display: block; flex: none; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }  /* a sheet on white, like the covers */
   #viewer .rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
   #viewer .rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }  /* the filters are for the shelf */
   .item, .cell .cover { cursor: pointer; }
@@ -343,15 +345,48 @@ resEl.addEventListener('mouseover', e => {
 });
 resEl.addEventListener('mouseleave', () => { peek.classList.remove('on'); peek.dataset.want = ''; });
 
+// PDF.js from a CDN, loaded the first time a PDF opens. Every page gets an empty sheet at once (shaped like page 1);
+// a sheet is drawn when it scrolls near and cleared again when it is far away, so long PDFs (200+ pages) stay light
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/';
+let pdfLib = null;
+async function renderPdf(box, url) {
+  try {
+    const pdfjs = await (pdfLib ??= import(PDFJS + 'pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return m; }));
+    const doc = await pdfjs.getDocument({ url }).promise, first = (await doc.getPage(1)).getViewport({ scale: 1 });
+    if (!box.isConnected) return doc.destroy();
+    const draw = async c => {
+      const page = await doc.getPage(+c.dataset.p), base = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: box.clientWidth * devicePixelRatio / base.width });
+      c.style.aspectRatio = `${base.width} / ${base.height}`;
+      c.width = vp.width; c.height = vp.height;
+      c.task = page.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp });
+      await c.task.promise.catch(() => {});
+    };
+    const io = new IntersectionObserver(entries => {
+      if (!box.isConnected) { io.disconnect(); doc.destroy(); return; }
+      for (const e of entries) {
+        const c = e.target;
+        if (e.isIntersecting && !c.task) draw(c);
+        else if (!e.isIntersecting && c.task) { c.task.cancel(); c.task = null; c.width = c.height = 0; }
+      }
+    }, { root: box, rootMargin: '150% 0px' });
+    for (let i = 1; i <= doc.numPages; i++) {
+      const c = document.createElement('canvas'); c.dataset.p = i; c.style.aspectRatio = `${first.width} / ${first.height}`;
+      box.appendChild(c); io.observe(c);
+    }
+  } catch { box.textContent = 'Could not show this PDF here. Visit opens it.'; }
+}
+
 // one resource inside the site: Are.na's picture (or the text), its type and source, and Visit to go to it
 function showRes(id) {
   const r = resBlocks[id]; if (!r || document.body.dataset.view !== 'resitem') return;
   const { b, url, title } = r, src = b.image?.large?.url || b.image?.display?.url;
   for (const old of viewer.querySelectorAll('.img')) old.remove();
   const pdf = b.attachment?.content_type === 'application/pdf';
-  // a PDF reads inside the page (the browser's own PDF viewer); pictures and text as before
-  viewer.insertAdjacentHTML('beforeend', pdf ? `<iframe class="img rpdf" src="${esc(b.attachment.url)}" title="${title}"></iframe>`
+  // a PDF reads inside the page: PDF.js draws its pages as plain sheets, stacked and scrollable; pictures and text as before
+  viewer.insertAdjacentHTML('beforeend', pdf ? `<div class="img rpdf" data-lenis-prevent></div>`
     : src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
+  if (pdf) renderPdf(viewer.querySelector('.rpdf'), b.attachment.url);
   document.getElementById('itemtitle').innerHTML = title;
   document.getElementById('restype').textContent = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
   let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
@@ -432,7 +467,7 @@ size();
 <script>
 if (window.Lenis) {
   // page scroll (Grid, Index); leaves the shelf to its own instance
-  new Lenis({ autoRaf: true, prevent: node => node instanceof Element && !!node.closest('#scroller') });
+  new Lenis({ autoRaf: true, prevent: node => node instanceof Element && !!node.closest('#scroller, .rpdf') });
   // shelf: sideways, and a vertical wheel scrolls it sideways too
   new Lenis({ autoRaf: true, wrapper: scroller, content: track, orientation: 'horizontal', gestureOrientation: 'both' });
 } else {
