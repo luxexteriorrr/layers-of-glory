@@ -346,7 +346,7 @@ items.forEach((it, i) => {
   }
   // grid cell: the same cover, flat, with name, then author and year, underneath
   it.cell = document.createElement('div'); it.cell.className = 'cell';
-  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><i>${[it.author, it.year].filter(Boolean).join(', ')}</i></p>`;
+  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><i>${[it.author || it.publisher, it.year].filter(Boolean).join(', ')}</i></p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
   if (it.cover) { it.cell.firstChild.style.background = scan(it.cover.replace('/web/', '/grid/')); it.cell.firstChild.textContent = ''; }  // grid uses the 700px copies
   document.getElementById('grid').appendChild(it.cell);
