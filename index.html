@@ -299,10 +299,13 @@ const real = [
   { kind: 'Magazine', h: 288.9, t: 3, w: 216.2, cover: true, spine: false, bg: '#247e4c', meta: { title: 'Техническая эстетика 5/1979', publisher: 'ВНИИТЭ', year: 1979 } },
   { h: 234.0, t: 17.3, w: 234.9, cover: true, meta: { title: 'die neue Graphik / The New Graphic Art', author: 'Karl Gerstner, Markus Kutter', publisher: 'Arthur Niggli, Teufen', year: 1959, pages: 248 } },
   { h: 258.2, t: 26.5, w: 211.4, cover: true, meta: { title: 'Современный шрифт', author: 'Виллу Тоотс' } },
+  // no spine scans: colour strips sampled from the covers; thicknesses estimated
+  { kind: 'Magazine', h: 288.0, t: 4, w: 215.7, cover: true, spine: false, bg: '#367278', meta: { title: 'Техническая эстетика 5–6/1976', publisher: 'ВНИИТЭ', year: 1976 } },
+  { h: 332.7, t: 8, w: 267.2, cover: true, spine: false, bg: '#fcd656', fg: '#111', meta: { title: 'Шрифт: альбом-пособие', author: 'О. В. Снарский' } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
-    r.spine !== false && { spine: `scans/web/${n}-spine.jpg`, spineFlat: `scans/web/${n}-spine-flat.jpg` }, r.bg && { bg: r.bg, fg: '#fff' },
+    r.spine !== false && { spine: `scans/web/${n}-spine.jpg`, spineFlat: `scans/web/${n}-spine-flat.jpg` }, r.bg && { bg: r.bg, fg: r.fg || '#fff' },
     r.w && { w: r.w }, r.cover && { cover: `scans/web/${n}-cover.jpg` }); });
 // a scan as a background, with its 48px copy painted underneath: shows instantly (soft, enlarged), the sharp one covers it once loaded
 const scan = src => `url(${src}) center / 100% 100%, url(${src.replace(/\/(web|grid)\//, '/tiny/')}) center / 100% 100%`;
@@ -326,6 +329,7 @@ items.forEach((it, i) => {
     Ephemera: ['Loose sheet', 'Folded'], Specimen: ['Saddle stitched', 'Loose sheets', 'Stapled'] }[it.kind]);
   it.availability = pick(['Borrowable', 'Scan only', 'On loan']);
   if (it.meta) Object.assign(it, { author: '', year: '', designer: '', publisher: '', pages: '', printing: '', binding: '', availability: '', note: '' }, it.meta);
+  it.el.firstChild.textContent = it.title;  // shelf label written before meta, so refresh it
   // a scanned spine replaces the flat colour and label (upright on the shelf, lying flat in the stack)
   if (it.spine) {
     it.el.style.background = scan(it.spine); it.el.textContent = '';
