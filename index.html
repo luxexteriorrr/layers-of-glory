@@ -81,7 +81,11 @@
   @media (max-width: 600px) { #res { padding: 80px 20px 110px; } }
   #peek { position: fixed; z-index: 3; right: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; opacity: 0; transition: opacity .2s; }  /* one fixed spot, bottom-right, in its own margin */
   #peek.on { opacity: 1; }
-  @media (hover: hover) and (min-width: 900px) { #res { padding-right: 320px; } }  /* the text column stops short of the preview */
+  /* wide screens: two halves, the running text on the left, the preview large and centred in the right half */
+  @media (hover: hover) and (min-width: 900px) {
+    #res { padding-right: calc(50% + 20px); }
+    #peek { right: 40px; top: 50%; bottom: auto; transform: translateY(-50%); max-width: calc(50vw - 100px); max-height: calc(100vh - 220px); }
+  }
   @media (hover: none) { #peek { display: none !important; } }
   body[data-view="resources"] #res { display: block; animation: fade .4s ease-out; }
   body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
@@ -317,7 +321,7 @@ async function fetchResources() {
     table.innerHTML = blocks.filter(b => b.class !== 'Channel').map(b => {
       const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
       resBlocks[b.id] = { b, url, title: esc(b.title || b.generated_title || 'Untitled') };
-      return `<a href="#res/${b.id}" data-img="${esc(b.image?.thumb?.url || '')}">${esc(b.title || b.generated_title || 'Untitled')}</a>`;
+      return `<a href="#res/${b.id}" data-img="${esc(b.image?.display?.url || '')}">${esc(b.title || b.generated_title || 'Untitled')}</a>`;
     }).join(' <i>/</i> ');
   } catch { resLoaded = null; table.textContent = 'Could not load the resources. Try again later.'; }
 }
