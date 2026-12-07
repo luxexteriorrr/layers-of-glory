@@ -293,6 +293,7 @@ const real = [
   { h: 359.7, t: 10.8, w: 257.4, cover: true, meta: { title: 'Typography', author: 'Aaron Burns', publisher: 'Reinhold' } },
   { kind: 'Magazine', h: 289.1, t: 3, w: 216.6, cover: true, spine: false, bg: '#73513a', meta: { title: 'Техническая эстетика 10/1978' } },
   { kind: 'Magazine', h: 288.9, t: 3, w: 216.2, cover: true, spine: false, bg: '#247e4c', meta: { title: 'Техническая эстетика 5/1979' } },
+  { h: 234.0, t: 17.3, w: 234.9, cover: true, meta: { title: 'die neue Graphik / The New Graphic Art', author: 'Karl Gerstner, Markus Kutter' } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
