@@ -147,6 +147,12 @@
   #index, #info { animation: fade .4s ease-out; }  /* shelf and grid have their own arrival (arrive()) */
   #viewer .img { animation: fade .35s ease-out; }
   #viewer .img.out { opacity: 0; transition: opacity .35s ease-out; }
+  /* touch screens: no crossfade. The new image is simply there; a swiped one slides off at full strength, a tapped one goes at once */
+  @media (hover: none) {
+    #viewer .img { animation: none; }
+    #viewer .img.out { opacity: 1; }
+    #viewer .img.out:not([style*="translate:"]) { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
