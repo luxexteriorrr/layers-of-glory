@@ -318,6 +318,8 @@ function setView() {
   if (v === 'resources') loadResources();
   if (rm) loadResources().then(() => showRes(rm[1]));
   document.getElementById('peek').classList.remove('on');
+  // phone: a resource goes Back to the list (books keep Close)
+  document.getElementById('close').textContent = v === 'resitem' && matchMedia('(max-width: 600px)').matches ? 'Back' : 'Close';
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   if (current) {
