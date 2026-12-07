@@ -104,10 +104,16 @@
   #about { display: none; box-sizing: border-box; max-width: calc(34em + 80px); padding: 100px 40px 130px; font-size: 13px; line-height: 1.35; }  /* same size as the nav and lists */
   #about p { display: inline; margin: 0; }  /* one running text, no paragraph breaks */
   #about p + p::before { content: ' '; }
+  #aboutcol dt { color: #999; }
+  #aboutcol dd { margin: 0; }
+  #aboutcol dd + dt { margin-top: 1em; }
+  #aboutcol { margin: 0 0 2em; }
   #about a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   @media (max-width: 600px) { #about { padding: 80px 20px 110px; } }
   /* desktop: full width, the text sits at the bottom of the screen */
-  @media (min-width: 601px) { html body[data-view="about"] #about { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; padding: 0 40px 28px; }  /* fixed, not flex: flex would break the running text into blocks */ }
+  @media (min-width: 601px) { html body[data-view="about"] #about { max-width: none; padding: 0; }
+    #aboutcol { position: fixed; left: 40px; top: 25px; margin: 0; }  /* index column top-left, first line level with the nav text */
+    #abouttext { position: fixed; left: 40px; right: 40px; bottom: 28px; }  /* running text across the bottom */ }
   body[data-view="about"] #about { display: block; animation: fade .4s ease-out; }
   body[data-view="about"] #scroller, body[data-view="about"] #bottom { display: none; }
   body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
@@ -190,10 +196,13 @@
 <div id="grid"></div>
 <table id="index"></table>
 <div id="about">
+  <dl id="aboutcol"></dl>
+  <div id="abouttext">
   <p>Layers of Glory is an ongoing project sharing a collection of printed matter and resources: books, magazines, ephemera and type specimens, gathered over years of study and work.</p>
   <p>Anything on the shelf can be asked about. Request a scan of a few pages or a whole item, or borrow it for a small fee, from the buttons on each item’s page.</p>
   <p>Resources is the digital side: links, papers and files gathered alongside the shelf, kept on Are.na.</p>
   <p>Made by Kirill Konstantinov, a graphic designer based in London. <a href="https://kirillkonstantinov.com" target="_blank" rel="noopener">kirillkonstantinov.com</a></p>
+  </div>
 </div>
 <div id="res"><div id="reslist"></div></div>
 <img id="peek" alt="">
@@ -343,6 +352,7 @@ function setView() {
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
   if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'grid'].includes(v)) arrive(v);
   if (v === 'resources') loadResources();
+  if (v === 'about') { drawAboutCol(); loadResources().then(drawAboutCol); }
   // a resource opened straight from its link (reload, shared link): fetch just that block, don't wait for the whole channel
   if (rm) {
     if (resBlocks[rm[1]]) showRes(rm[1]);
@@ -526,6 +536,14 @@ addEventListener('keydown', e => {
 let lastW = innerWidth;
 addEventListener('resize', () => { if (current && innerWidth !== lastW) showItem(); lastW = innerWidth; slide(); });
 document.fonts.ready.then(slide);
+// About index: counts come from the catalogue and the Are.na channel, so they stay true as things are added
+function drawAboutCol() {
+  const dd = t => `<dd>${t}</dd>`, link = (href, t) => dd(`<a href="${href}" target="_blank" rel="noopener">${t}</a>`);
+  const res = Object.keys(resBlocks).length;
+  document.getElementById('aboutcol').innerHTML = `<dt>Shelf</dt>${kinds.map(([k]) => dd(`${k === 'Ephemera' ? k : k + 's'} ${items.filter(it => it.kind === k).length}`)).join('')}`
+    + `<dt>Resources</dt>${dd(res ? `${res} links, papers and files` : 'Links, papers and files')}`
+    + `<dt>Elsewhere</dt>${link('https://www.are.na/kirill-konstantinov-yx6dm9_zqzc/' + ARENA, 'Are.na')}${link('https://kirillkonstantinov.com', 'kirillkonstantinov.com')}`;
+}
 // clicking the open view's name again goes back (so Layers of Glory toggles About)
 for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () => { location.hash = b.dataset.view === document.body.dataset.view && b.dataset.view === 'about' ? (aboutFrom || 'shelf') : b.dataset.view; };
 addEventListener('hashchange', setView);
