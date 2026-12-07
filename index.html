@@ -85,7 +85,8 @@
   /* wide screens: two halves, the running text on the left, the preview large and centred in the right half */
   @media (hover: hover) and (min-width: 900px) {
     #res { padding-right: calc(50% + 20px); }
-    #peek { right: 40px; top: 100px; bottom: auto; max-width: calc(50vw - 100px); max-height: calc(100vh - 220px); }
+    #peek { right: auto; left: 75%; top: 50%; bottom: auto; transform: translate(-50%, -50%);  /* centred in the right half */
+            max-width: calc(50vw - 100px); max-height: calc(100vh - 220px); }
   }
   @media (hover: none) { #peek { display: none !important; } }
   body[data-view="resources"] #res { display: block; animation: fade .4s ease-out; }
