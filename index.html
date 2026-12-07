@@ -74,14 +74,23 @@
   body[data-view="index"] #index { display: table; }
   /* resources: digital things, read live from a public Are.na channel, set as one running paragraph;
      hover shows the block's Are.na thumbnail by the cursor, click opens it in a new tab */
-  #res { display: none; box-sizing: border-box; padding: 100px 40px 130px; font-size: clamp(22px, 3.2vw, 44px); line-height: 1.15; }
+  #res { display: none; box-sizing: border-box; padding: 100px 40px 130px; font-size: clamp(17px, 1.9vw, 22px); line-height: 1.3; }
   #res a { color: inherit; text-decoration: none; transition: color .2s; }
   #res a:hover { color: #999; }
   #res i { font-style: normal; color: #bbb; }  /* the slash between titles */
   @media (max-width: 600px) { #res { padding: 80px 20px 110px; } }
-  #peek { position: fixed; z-index: 3; left: 0; top: 0; max-width: 240px; max-height: 240px; pointer-events: none; display: none; }
+  #peek { position: fixed; z-index: 3; left: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; display: none; }  /* one fixed spot, bottom-left */
+  @media (hover: none) { #peek { display: none !important; } }
   body[data-view="resources"] #res { display: block; animation: fade .4s ease-out; }
-  body[data-view="resources"] #bottom { display: none; }  /* the filters are for the shelf */
+  body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
+  body[data-view="resources"] #bottom { display: none; }
+  /* a resource opens inside the site, like a book: picture in the middle, title + Close on top, type, source and Visit below */
+  body[data-view="resitem"] #viewer { display: grid; place-items: center; cursor: default; }
+  body[data-view="resitem"] #itemtop, body[data-view="resitem"] #resbar { display: flex; }
+  body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
+  #resbar { display: none; bottom: 16px; }
+  #viewer .rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
+  #viewer .rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }  /* the filters are for the shelf */
   .item, .cell .cover { cursor: pointer; }
   .bar a { text-decoration: none; }
   /* item view: a white layer over the list (so the shelf keeps its scroll), one image at a time */
@@ -134,6 +143,7 @@
 <table id="index"></table>
 <div id="res"></div>
 <img id="peek" alt="">
+<nav class="bar" id="resbar"><span id="restype"></span><span id="ressrc"></span><a id="visit" target="_blank" rel="noopener">Visit</a></nav>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
@@ -269,11 +279,14 @@ function arrive(v) {
 function setView() {
   const m = location.hash.match(/^#item\/(\d+)$/);
   current = m && items.find(it => it.n === m[1]);
-  const v = current ? 'item' : ['#grid', '#resources'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
-  if (v !== 'item') list = v;
+  const rm = location.hash.match(/^#res\/(\d+)$/);
+  const v = current ? 'item' : rm ? 'resitem' : ['#grid', '#resources'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
+  if (v === 'resitem') list = 'resources'; else if (v !== 'item') list = v;
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
-  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && v !== 'index' && v !== 'item' && v !== 'resources') arrive(v);
+  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'grid'].includes(v)) arrive(v);
   if (v === 'resources') loadResources();
+  if (rm) loadResources().then(() => showRes(rm[1]));
+  document.getElementById('peek').style.display = 'none';
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   if (current) {
@@ -287,9 +300,9 @@ function setView() {
 
 // Resources (titles arrive HTML-encoded from Are.na, so esc decodes first, then escapes): every block of one public Are.na channel (no key needed), loaded once, the first time the page opens
 const ARENA = 'mres-thesis-typedesign';  // shortcut: the MRes thesis channel for now; swap for the real resources channel
-let resLoaded = false;
-async function loadResources() {
-  if (resLoaded) return; resLoaded = true;
+let resLoaded = null; const resBlocks = {};
+function loadResources() { return resLoaded ??= fetchResources(); }
+async function fetchResources() {
   const table = document.getElementById('res'), esc = t => new DOMParser().parseFromString(String(t), 'text/html').body.textContent.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   try {
     let blocks = [], pageN = 1;
@@ -301,15 +314,29 @@ async function loadResources() {
     }
     table.innerHTML = blocks.filter(b => b.class !== 'Channel').map(b => {
       const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
-      return `<a href="${esc(url)}" target="_blank" rel="noopener" data-img="${esc(b.image?.thumb?.url || '')}">${esc(b.title || b.generated_title || 'Untitled')}</a>`;
+      resBlocks[b.id] = { b, url, title: esc(b.title || b.generated_title || 'Untitled') };
+      return `<a href="#res/${b.id}" data-img="${esc(b.image?.thumb?.url || '')}">${esc(b.title || b.generated_title || 'Untitled')}</a>`;
     }).join(' <i>/</i> ');
-  } catch { resLoaded = false; table.textContent = 'Could not load the resources. Try again later.'; }
+  } catch { resLoaded = null; table.textContent = 'Could not load the resources. Try again later.'; }
 }
 // thumbnail by the cursor (mouse only; on touch a tap just opens the link)
 const peek = document.getElementById('peek'), resEl = document.getElementById('res');
 resEl.addEventListener('mouseover', e => { const a = e.target.closest('a'); if (a?.dataset.img) { peek.src = a.dataset.img; peek.style.display = 'block'; } else peek.style.display = 'none'; });
 resEl.addEventListener('mouseleave', () => { peek.style.display = 'none'; });
 resEl.addEventListener('mousemove', e => { peek.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`; });
+
+// one resource inside the site: Are.na's picture (or the text), its type and source, and Visit to go to it
+function showRes(id) {
+  const r = resBlocks[id]; if (!r || document.body.dataset.view !== 'resitem') return;
+  const { b, url, title } = r, src = b.image?.large?.url || b.image?.display?.url;
+  for (const old of viewer.querySelectorAll('.img')) old.remove();
+  viewer.insertAdjacentHTML('beforeend', src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
+  document.getElementById('itemtitle').innerHTML = title;
+  document.getElementById('restype').textContent = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
+  let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
+  document.getElementById('ressrc').textContent = host;
+  document.getElementById('visit').href = url;
+}
 
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
 const viewer = document.getElementById('viewer');
@@ -338,17 +365,18 @@ function showItem() {
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   slide();
 }
-viewer.onclick = () => { page = (page + 1) % pages(current).length; showItem(); };
+viewer.onclick = () => { if (!current) return; page = (page + 1) % pages(current).length; showItem(); };
 // phone: swipe the image sideways; it follows the finger, past 50px it slides off and the next one slides in
 let sx = null, sy = 0, dx = 0;
 const shown = () => viewer.querySelector('.img:not(.out)');
-viewer.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; shown().style.transition = 'none'; }, { passive: true });
+viewer.addEventListener('touchstart', e => { if (!current) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; shown().style.transition = 'none'; }, { passive: true });
 viewer.addEventListener('touchmove', e => {
   if (sx === null) return;
   dx = e.touches[0].clientX - sx;
   if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) shown().style.translate = dx + 'px 0';
 }, { passive: true });
 viewer.addEventListener('touchend', e => {
+  if (!current || sx === null) return;
   const img = shown(); sx = null;
   img.style.transition = 'translate .35s cubic-bezier(.2, .7, .2, 1), opacity .35s ease-out';
   if (Math.abs(dx) < 50) { img.style.translate = ''; return; }  // a tap or a short drag: snap back (a tap still turns the page)
@@ -362,6 +390,7 @@ document.getElementById('infobtn').onclick = e => { e.currentTarget.classList.to
 document.getElementById('close').onclick = () => { location.hash = list; };
 document.getElementById('pages').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; showItem(); } };
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.dataset.view === 'resitem') location.hash = list;
   if (!current) return;
   if (e.key === 'Escape') location.hash = list;
   if (e.key === 'ArrowRight') viewer.onclick();
