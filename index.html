@@ -54,7 +54,7 @@
   .cell p { margin: 12px 0 0; font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
   .cell p span { color: #000; }  /* name in black, the rest grey */
   body[data-view="grid"] #grid { display: grid; }
-  body[data-view="grid"] #scroller, body[data-view="index"] #scroller { display: none; }
+  body[data-view="grid"] #scroller, body[data-view="index"] #scroller, body[data-view="resources"] #scroller { display: none; }
   /* index view: plain text list */
   #index { display: none; width: 100%; border-collapse: collapse; margin: 100px 0; text-transform: uppercase; letter-spacing: 0.08em; }
   /* index columns: fixed shares of the width, 40px margins like the grid; long text is cut with an ellipsis */
@@ -72,6 +72,16 @@
   #index tr { cursor: pointer; }
   #index tr:hover td { background: #f2f2f2; }
   body[data-view="index"] #index { display: table; }
+  /* resources: digital things, read live from a public Are.na channel; plain list, opens in a new tab */
+  #res { display: none; width: 100%; border-collapse: collapse; table-layout: fixed; margin: 100px 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  #res td { padding: 9px 16px 8px; border-top: 1px solid #e5e5e5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; transition: background .2s; }
+  #res td:first-child { padding-left: 40px; } #res td:last-child { padding-right: 40px; color: #777; }
+  #res td:nth-child(2) { width: 12%; } #res td:nth-child(3) { width: 24%; }
+  #res tr { cursor: pointer; } #res tr:hover td { background: #f2f2f2; }
+  #res a { color: inherit; text-decoration: none; }
+  @media (max-width: 600px) { #res td:first-child { padding-left: 20px; } #res td:last-child { padding-right: 20px; } #res td:nth-child(3) { display: none; } #res td:nth-child(2) { width: 24%; } }
+  body[data-view="resources"] #res { display: table; animation: fade .4s ease-out; }
+  body[data-view="resources"] #bottom { display: none; }  /* the filters are for the shelf */
   .item, .cell .cover { cursor: pointer; }
   .bar a { text-decoration: none; }
   /* item view: a white layer over the list (so the shelf keeps its scroll), one image at a time */
@@ -116,12 +126,13 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><i class="ind"></i><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index" hidden>Index</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index" hidden>Index</button><button data-view="resources">Resources</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
 <nav class="bar" id="bottom"><i class="ind"></i><span id="filters" style="display:contents"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
 <table id="index"></table>
+<table id="res"></table>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
@@ -257,10 +268,11 @@ function arrive(v) {
 function setView() {
   const m = location.hash.match(/^#item\/(\d+)$/);
   current = m && items.find(it => it.n === m[1]);
-  const v = current ? 'item' : ['#grid'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
+  const v = current ? 'item' : ['#grid', '#resources'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
   if (v !== 'item') list = v;
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
-  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && v !== 'index' && v !== 'item') arrive(v);
+  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && v !== 'index' && v !== 'item' && v !== 'resources') arrive(v);
+  if (v === 'resources') loadResources();
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   if (current) {
@@ -271,6 +283,30 @@ function setView() {
   }
   slide();
 }
+
+// Resources (titles arrive HTML-encoded from Are.na, so esc decodes first, then escapes): every block of one public Are.na channel (no key needed), loaded once, the first time the page opens
+const ARENA = 'mres-thesis-typedesign';  // shortcut: the MRes thesis channel for now; swap for the real resources channel
+let resLoaded = false;
+async function loadResources() {
+  if (resLoaded) return; resLoaded = true;
+  const table = document.getElementById('res'), esc = t => new DOMParser().parseFromString(String(t), 'text/html').body.textContent.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  try {
+    let blocks = [], pageN = 1;
+    for (;;) {
+      const r = await fetch(`https://api.are.na/v2/channels/${ARENA}/contents?per=100&page=${pageN++}&direction=desc`);
+      if (!r.ok) throw r.status;
+      const d = await r.json(); blocks.push(...d.contents);
+      if (d.contents.length < 100) break;  // last page
+    }
+    table.innerHTML = blocks.filter(b => b.class !== 'Channel').map(b => {
+      const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
+      const type = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
+      let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
+      return `<tr><td><a href="${esc(url)}" target="_blank" rel="noopener">${esc(b.title || b.generated_title || 'Untitled')}</a></td><td>${esc(type)}</td><td>${esc(host)}</td></tr>`;
+    }).join('');
+  } catch { resLoaded = false; table.innerHTML = '<tr><td>Could not load the resources. Try again later.</td></tr>'; }
+}
+document.getElementById('res').onclick = e => { const a = e.target.closest('tr')?.querySelector('a'); if (a && e.target !== a) a.click(); };
 
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
 const viewer = document.getElementById('viewer');
