@@ -118,7 +118,8 @@
   #itemtop { top: 16px; }
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
-  body[data-view="item"] #viewer { display: grid; place-items: center; touch-action: pan-y pinch-zoom; }  /* sideways drags are ours, not Safari's */
+  html:has(> body[data-view="item"]), html:has(> body[data-view="resitem"]) { overflow: hidden; }  /* the list underneath can't scroll while a book or resource is open */
+  body[data-view="item"] #viewer { display: grid; place-items: center; touch-action: none; }  /* every touch on a book page is ours: no page scroll or bounce under it (that moved the image and the bars) */
   #viewer > .img { grid-area: 1 / 1; }  /* old and new image share one cell, so they can crossfade */
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
@@ -467,7 +468,9 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') viewer.onclick();
   if (e.key === 'ArrowLeft') { page = (page + pages(current).length - 1) % pages(current).length; showItem(); }
 });
-addEventListener('resize', () => { if (current) showItem(); slide(); });
+// redraw a book page only when the width changes: Safari's toolbar showing/hiding changes the height and made the image jump
+let lastW = innerWidth;
+addEventListener('resize', () => { if (current && innerWidth !== lastW) showItem(); lastW = innerWidth; slide(); });
 document.fonts.ready.then(slide);
 for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () => { location.hash = b.dataset.view; };
 addEventListener('hashchange', setView);
