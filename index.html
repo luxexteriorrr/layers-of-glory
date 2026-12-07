@@ -304,6 +304,7 @@ const real = [
   { h: 332.7, t: 8, w: 267.2, cover: true, spine: false, bg: '#fcd656', fg: '#111', meta: { title: 'Шрифт: альбом-пособие', author: 'О. В. Снарский' } },
   { h: 339.5, t: 18.9, w: 224.4, cover: true, meta: { title: 'Фотонаборные шрифты: каталог-справочник', publisher: 'Книга, Москва', year: 1985 } },
   { h: 244.2, t: 17.5, w: 239.5, cover: true, meta: { title: 'Graphis Diagrams: The Graphic Visualization of Abstract Data', author: 'Walter Herdeg (ed.)', publisher: 'Graphis Press, Zürich' } },
+  { h: 219.1, t: 16.3, w: 143.9, cover: true, meta: { title: 'Counterpunch: making type in the sixteenth century, designing typefaces now', author: 'Fred Smeijers', designer: '', publisher: 'Hyphen Press, London', edition: 'Edited by Robin Kinross' } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
