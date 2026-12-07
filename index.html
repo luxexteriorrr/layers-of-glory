@@ -13,7 +13,12 @@
   .bar > *, .bar > span > button { font: inherit; color: inherit; border: 0; padding: 9px 16px 8px; white-space: nowrap; cursor: pointer;
     background: rgb(230 226 216 / 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .bar > span#filters, .bar > span#pages { display: contents; }
-  .bar > .on, .bar > span > .on { background: #111; color: #fff; }
+  /* active item: one chip per bar slides between items; drawn in difference mode, so the warm grey under it
+     turns near-black and the black type turns white (= the dark spine), also mid-slide */
+  .bar > .ind { position: absolute; top: 0; left: 0; height: 100%; width: 0; padding: 0; z-index: 1; pointer-events: none;
+    background: #fff; mix-blend-mode: difference; backdrop-filter: none; -webkit-backdrop-filter: none;
+    transition: transform .45s cubic-bezier(.2, .7, .2, 1), width .45s cubic-bezier(.2, .7, .2, 1); }
+  #infobtn.on { background: #111; color: #fff; }
   /* phones: never wider than the screen; tighter type and padding, and the bar scrolls sideways if it still doesn't fit */
   .bar { box-sizing: border-box; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
   .bar::-webkit-scrollbar { display: none; }
@@ -86,16 +91,16 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
-<nav class="bar" id="bottom"><span id="filters" style="display:contents"></span></nav>
+<nav class="bar" id="bottom"><i class="ind"></i><span id="filters" style="display:contents"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
 <table id="index"></table>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
-<nav class="bar" id="itembar"><span id="pages" style="display:contents"></span><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav>
+<nav class="bar" id="itembar"><i class="ind"></i><span id="pages" style="display:contents"></span><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -120,8 +125,19 @@ const stage = document.getElementById('stage'), track = document.getElementById(
 // type filter in the bottom bar; applies to Shelf, Grid and Index
 let filter = 'All';
 const filtersEl = document.getElementById('filters');
+// move each bar's chip onto its active item; first placement (or a bar that was hidden) jumps, later ones slide
+function slide() {
+  for (const bar of document.querySelectorAll('.bar')) {
+    const ind = bar.querySelector('.ind'), on = bar.querySelector('.on');
+    if (!ind || !on || !on.offsetWidth) continue;
+    if (!ind.offsetWidth) { ind.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { ind.style.transition = ''; })); }
+    ind.style.width = on.offsetWidth + 'px';
+    ind.style.transform = `translateX(${on.offsetLeft}px)`;
+  }
+}
 function drawFilters() {
   filtersEl.innerHTML = ['All', ...kinds.map(k => k[0])].map(k => `<button class="${k === filter ? 'on' : ''}" data-k="${k}">${k}<sup>${k === 'All' ? items.length : items.filter(it => it.kind === k).length}</sup></button>`).join('');
+  slide();
 }
 filtersEl.onclick = e => {
   const k = e.target.closest('[data-k]')?.dataset.k;
@@ -187,6 +203,7 @@ function setView() {
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   if (current) { page = 0; showItem(); }
+  slide();
 }
 
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
@@ -211,6 +228,7 @@ function showItem() {
     ['Size', `${Math.round(it.h)} × ${Math.round(it.w)} × ${it.t.toFixed(1)} mm`],
     ['Note', 'Why it is in the collection, in a few lines.'],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  slide();
 }
 viewer.onclick = () => { page = (page + 1) % pages(current).length; showItem(); };
 document.getElementById('infobtn').onclick = e => { e.currentTarget.classList.toggle('on', document.body.toggleAttribute('data-info')); };
@@ -222,7 +240,8 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') viewer.onclick();
   if (e.key === 'ArrowLeft') { page = (page + pages(current).length - 1) % pages(current).length; showItem(); }
 });
-addEventListener('resize', () => { if (current) showItem(); });
+addEventListener('resize', () => { if (current) showItem(); slide(); });
+document.fonts.ready.then(slide);
 for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () => { location.hash = b.dataset.view; };
 addEventListener('hashchange', setView);
 setView();
