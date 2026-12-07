@@ -48,7 +48,8 @@
           grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
   .cell .cover { box-sizing: border-box; overflow: hidden; }
-  .cell p { margin: 12px 0 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  .cell p { margin: 12px 0 0; font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
+  .cell p span { color: #000; }  /* name in black, the rest grey */
   body[data-view="grid"] #grid { display: grid; }
   body[data-view="grid"] #scroller, body[data-view="index"] #scroller { display: none; }
   /* index view: plain text list */
@@ -154,16 +155,18 @@ items.forEach(it => {
   it.el.innerHTML = `<span>${it.title}</span>`;
   Object.assign(it.el.style, { background: it.bg, color: it.fg });
   stage.appendChild(it.el);
-  // grid cell: the same cover, flat
-  it.cell = document.createElement('div'); it.cell.className = 'cell';
-  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p>${it.title.slice(-2)}</p>`;
-  Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
-  document.getElementById('grid').appendChild(it.cell);
   it.n = it.title.slice(-2);
   it.year = 1960 + (+it.n * 7) % 60;  // shortcut: placeholder year
+  it.author = `Author ${it.n}`;       // shortcut: placeholder author
+  it.size = `${Math.round(it.h)} × ${Math.round(it.w)} mm`;
+  // grid cell: the same cover, flat, with name / author / type · year · size underneath
+  it.cell = document.createElement('div'); it.cell.className = 'cell';
+  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}<br>${it.kind} · ${it.year} · ${it.size}</p>`;
+  Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
+  document.getElementById('grid').appendChild(it.cell);
   const row = document.getElementById('index').insertRow();
   it.row = row;
-  row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.kind}</td><td>${it.year}</td><td>${Math.round(it.h)} × ${Math.round(it.w)} mm</td>`;
+  row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.author}</td><td>${it.kind}</td><td>${it.year}</td><td>${it.size}</td>`;
   it.el.onclick = it.cell.firstChild.onclick = row.onclick = () => { location.hash = 'item/' + it.n; };
 });
 
@@ -231,7 +234,7 @@ function showItem() {
   document.getElementById('borrow').href = subj('borrow');
   // shortcut: placeholder metadata until the real catalogue exists
   document.getElementById('info').innerHTML = [
-    ['Title', it.title], ['Type', it.kind], ['Year', it.year], ['Publisher', '—'], ['Design', '—'],
+    ['Title', it.title], ['Author', it.author], ['Type', it.kind], ['Year', it.year], ['Publisher', '—'], ['Design', '—'],
     ['Size', `${Math.round(it.h)} × ${Math.round(it.w)} × ${it.t.toFixed(1)} mm`],
     ['Note', 'Why it is in the collection, in a few lines.'],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
