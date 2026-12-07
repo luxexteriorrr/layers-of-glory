@@ -149,6 +149,7 @@ filtersEl.onclick = e => {
   filter = k; drawFilters();
   for (const it of items) it.el.hidden = it.cell.hidden = it.row.hidden = filter !== 'All' && it.kind !== filter;
   scroller.scrollLeft = 0; size();
+  arrive(document.body.dataset.view);  // filtered books arrive again (no sliding into place)
 };
 drawFilters();
 
@@ -215,19 +216,21 @@ addEventListener('resize', size);
 // Shelf / Grid toggle, kept in the URL hash so a reload stays on the same view
 let list = 'shelf', current = null, page = 0;  // list = the view an item was opened from
 // Shelf: spines drop in from just above and settle, sweeping left to right. Grid: covers are laid down
-// (fade in from slightly larger), top-left first. Only what's on screen moves; off for reduced motion.
+// (fade in from slightly larger), top-left first. Index (on filtering): rows fade in top down.
+// Only what's on screen moves; off for reduced motion.
 function arrive(v) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   requestAnimationFrame(() => {
     const vw = innerWidth, vh = innerHeight;
     for (const it of items) {
       if (it.el.hidden) continue;
-      const el = v === 'shelf' ? it.el : it.cell.firstChild, r = el.getBoundingClientRect();
+      const el = { shelf: it.el, grid: it.cell.firstChild, index: it.row }[v], r = el.getBoundingClientRect();
       if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) continue;
       if (v === 'shelf') el.animate([{ transform: 'translateY(-36px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-        { duration: 520, delay: r.left / vw * 420, easing: 'cubic-bezier(.3, 1.25, .5, 1)', fill: 'backwards' });
-      else el.animate([{ transform: 'scale(1.04)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-        { duration: 450, delay: r.top / vh * 300 + r.left / vw * 150, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+        { duration: 850, delay: r.left / vw * 700, easing: 'cubic-bezier(.3, 1.2, .5, 1)', fill: 'backwards' });
+      else if (v === 'grid') el.animate([{ transform: 'scale(1.04)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 750, delay: r.top / vh * 500 + r.left / vw * 250, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+      else el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: r.top / vh * 400, easing: 'ease-out', fill: 'backwards' });
     }
   });
 }
