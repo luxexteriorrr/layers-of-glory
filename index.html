@@ -107,7 +107,7 @@
   #about a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   @media (max-width: 600px) { #about { padding: 80px 20px 110px; } }
   /* desktop: full width, the text sits at the bottom of the screen */
-  @media (min-width: 601px) { html body[data-view="about"] #about { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; padding: 0 40px 28px; }  /* fixed, not flex: flex would break the running text into blocks */ }
+  @media (min-width: 601px) { html body[data-view="about"] #about { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; padding: 0 40px 16px; }  /* 16px to the bottom edge, the same as the nav to the top */  /* fixed, not flex: flex would break the running text into blocks */ }
   body[data-view="about"] #about { display: block; animation: fade .4s ease-out; }
   body[data-view="about"] #scroller, body[data-view="about"] #bottom { display: none; }
   body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
