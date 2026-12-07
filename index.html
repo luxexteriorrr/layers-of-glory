@@ -88,7 +88,7 @@
   .cell .cover:hover { transform: translateY(-6px); }
   #index td { transition: background .2s; }
   @keyframes fade { from { opacity: 0; } }
-  #scroller, #grid, #index, #info { animation: fade .4s ease-out; }
+  #index, #info { animation: fade .4s ease-out; }  /* shelf and grid have their own arrival (arrive()) */
   #viewer .img { animation: fade .35s ease-out; }
   #viewer .img.out { opacity: 0; transition: opacity .35s ease-out; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -214,11 +214,30 @@ scroller.addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', size);
 // Shelf / Grid toggle, kept in the URL hash so a reload stays on the same view
 let list = 'shelf', current = null, page = 0;  // list = the view an item was opened from
+// Shelf: spines drop in from just above and settle, sweeping left to right. Grid: covers are laid down
+// (fade in from slightly larger), top-left first. Only what's on screen moves; off for reduced motion.
+function arrive(v) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  requestAnimationFrame(() => {
+    const vw = innerWidth, vh = innerHeight;
+    for (const it of items) {
+      if (it.el.hidden) continue;
+      const el = v === 'shelf' ? it.el : it.cell.firstChild, r = el.getBoundingClientRect();
+      if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) continue;
+      if (v === 'shelf') el.animate([{ transform: 'translateY(-36px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 520, delay: r.left / vw * 420, easing: 'cubic-bezier(.3, 1.25, .5, 1)', fill: 'backwards' });
+      else el.animate([{ transform: 'scale(1.04)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 450, delay: r.top / vh * 300 + r.left / vw * 150, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
+    }
+  });
+}
 function setView() {
   const m = location.hash.match(/^#item\/(\d+)$/);
   current = m && items.find(it => it.n === m[1]);
   const v = current ? 'item' : ['#grid', '#index'].includes(location.hash) ? location.hash.slice(1) : 'shelf';
   if (v !== 'item') list = v;
+  // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
+  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && v !== 'index' && v !== 'item') arrive(v);
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   if (current) { page = 0; showItem(); }
