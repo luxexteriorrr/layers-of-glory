@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Layers of Glory</title>
 <style>
-  /* nav: Cavadini-style grey strips (white chip = active) set in Zerko 13px sentence case, counts on filters */
+  /* nav: separate segments like spines (2px gaps), warm paper grey, active = dark spine; Zerko 13px sentence case, counts on filters */
   /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
   @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
   html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
-  .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px; font-size: 13px;
-         background: rgb(224 224 224 / 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .bar > *, .bar > span > button { font: inherit; color: inherit; background: none; border: 0; padding: 9px 16px 8px; white-space: nowrap; cursor: pointer; }
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 2px; font-size: 13px; }
+  .bar > *, .bar > span > button { font: inherit; color: inherit; border: 0; padding: 9px 16px 8px; white-space: nowrap; cursor: pointer;
+    background: rgb(230 226 216 / 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .bar > span#filters, .bar > span#pages { display: contents; }
-  .bar > .on, .bar > span > .on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+  .bar > .on, .bar > span > .on { background: #111; color: #fff; }
   /* phones: never wider than the screen; tighter type and padding, and the bar scrolls sideways if it still doesn't fit */
   .bar { box-sizing: border-box; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
   .bar::-webkit-scrollbar { display: none; }
