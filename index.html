@@ -145,11 +145,20 @@ function drawFilters() {
 }
 filtersEl.onclick = e => {
   const k = e.target.closest('[data-k]')?.dataset.k;
-  if (!k) return;
+  if (!k || k === filter) return;
   filter = k; drawFilters();
-  for (const it of items) it.el.hidden = it.cell.hidden = it.row.hidden = filter !== 'All' && it.kind !== filter;
-  scroller.scrollLeft = 0; size();
-  arrive(document.body.dataset.view);  // filtered books arrive again (no sliding into place)
+  // the list dips out, the filtered books swap in while it's invisible, then it comes back: one soft cut, no book moves
+  const view = { shelf: stage, grid: document.getElementById('grid'), index: document.getElementById('index') }[document.body.dataset.view];
+  const swap = () => {
+    for (const it of items) it.el.hidden = it.cell.hidden = it.row.hidden = filter !== 'All' && it.kind !== filter;
+    scroller.scrollLeft = 0; size();
+  };
+  if (!view || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+  const out = view.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+  out.finished.then(() => {
+    swap();
+    view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' }).finished.then(() => out.cancel());
+  });
 };
 drawFilters();
 
