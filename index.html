@@ -98,9 +98,9 @@
   body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
   #resbar { display: none; bottom: 16px; }
   /* PDF: no box; the whole screen scrolls, pages in a centred column, the bars sit on top of them */
-  #viewer .img.rpdf { box-sizing: border-box; width: 100vw; height: 100vh; padding: 80px calc((100vw - min(720px, 86vw)) / 2); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; text-transform: none; letter-spacing: 0; }
+  #viewer .img.rpdf { box-sizing: border-box; width: 100vw; height: 100vh; padding: 80px calc((100vw - min(720px, 86vw)) / 2); overflow-y: auto; scrollbar-width: none; display: block; text-transform: none; letter-spacing: 0; }
   #viewer .rpdf::-webkit-scrollbar { display: none; }
-  #viewer .rpdf .sheet { position: relative; flex: none; width: 100%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }  /* a sheet on white, like the covers */
+  #viewer .rpdf .sheet { position: relative; width: 100%; margin-bottom: 20px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }  /* a sheet on white, like the covers */
   #viewer .rpdf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #viewer .img.rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
   #viewer .img.rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }
@@ -356,10 +356,11 @@ async function renderPdf(box, url) {
     const pdfjs = await (pdfLib ??= import(PDFJS + 'pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return m; }));
     const doc = await pdfjs.getDocument({ url }).promise, first = (await doc.getPage(1)).getViewport({ scale: 1 });
     if (!box.isConnected) return doc.destroy();
-    // each page = a sheet (div) that holds the proportions; the canvas just fills it (Safari squashed a bare canvas)
+    // each page = a sheet (div) with an exact pixel height from the page's proportions; the canvas just fills it
+    // (Safari mis-sized both a bare canvas and CSS aspect-ratio here)
     const draw = async sheet => {
       const page = await doc.getPage(+sheet.dataset.p), base = page.getViewport({ scale: 1 });
-      sheet.style.aspectRatio = `${base.width} / ${base.height}`;
+      sheet.style.height = sheet.clientWidth * base.height / base.width + 'px';
       const c = sheet.firstChild, vp = page.getViewport({ scale: sheet.clientWidth * devicePixelRatio / base.width });
       sheet.task = c.task = null;
       c.width = vp.width; c.height = vp.height;
@@ -374,10 +375,13 @@ async function renderPdf(box, url) {
         else if (!e.isIntersecting && sheet.task) { sheet.task.cancel(); sheet.task = null; sheet.firstChild.width = sheet.firstChild.height = 0; }
       }
     }, { root: box, rootMargin: '150% 0px' });
+    let colW = null;
     for (let i = 1; i <= doc.numPages; i++) {
       const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.dataset.p = i;
-      sheet.style.aspectRatio = `${first.width} / ${first.height}`; sheet.appendChild(document.createElement('canvas'));
-      box.appendChild(sheet); io.observe(sheet);
+      sheet.appendChild(document.createElement('canvas')); box.appendChild(sheet);
+      colW ??= sheet.clientWidth;  // measured once
+      sheet.style.height = colW * first.height / first.width + 'px';
+      io.observe(sheet);
     }
   } catch { box.textContent = 'Could not show this PDF here. Visit opens it.'; }
 }
