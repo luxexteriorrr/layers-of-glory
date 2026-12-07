@@ -28,7 +28,10 @@
   .bar sup { font-size: 8px; line-height: 0; margin-left: 1px; vertical-align: 6px; }
   #itemtitle { cursor: default; }
   #top { top: 16px; }
-  #bottom { bottom: 16px; }
+  /* bottom: how you look at the printed matter = view pill + filter pill, side by side (stacked on phones) */
+  #bottom { position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+  #bottom .bar { position: relative; left: auto; transform: none; }
+  @media (max-width: 600px) { #bottom { flex-direction: column; align-items: center; gap: 6px; } }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* iPhone: no auto-enlarged lines */
   * { -webkit-tap-highlight-color: transparent; }  /* no grey iOS flash on tap */
@@ -56,6 +59,13 @@
   .cell p { margin: 12px 0 0; font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
   .cell p span { color: #000; }  /* name in black, the rest grey */
   body[data-view="grid"] #grid { display: grid; }
+  /* stack: the shelf's spines lying flat, one on another, at the same true scale; the page scrolls */
+  #stack { display: none; flex-direction: column; align-items: center; gap: 2px; padding: 110px 20px 130px; }
+  @media (max-width: 600px) { #stack { padding: 90px 10px 130px; } }
+  body[data-view="stack"] #stack { display: flex; }
+  body[data-view="stack"] #scroller { display: none; }
+  .slab { box-sizing: border-box; max-width: 100%; overflow: hidden; cursor: pointer; display: flex; align-items: center; padding: 0 8px;
+          white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity .5s ease; }
   body[data-view="grid"] #scroller, body[data-view="index"] #scroller, body[data-view="resources"] #scroller { display: none; }
   /* index view: plain text list */
   #index { display: none; width: 100%; border-collapse: collapse; margin: 100px 0; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -184,11 +194,12 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index" hidden>Index</button><button data-view="resources">Resources</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button data-view="resources">Resources</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
-<nav class="bar" id="bottom"><i class="ind"></i><span id="filters" style="display:contents"></span></nav>
+<div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button></nav><nav class="bar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
+<div id="stack"></div>
 <table id="index"></table>
 <div id="about">
   <p>Layers of Glory is an ongoing project sharing a collection of printed matter and resources: books, magazines, ephemera and type specimens, gathered over years of study and work.</p>
@@ -249,7 +260,7 @@ filtersEl.onclick = e => {
   if (!k || k === filter) return;
   filter = k; drawFilters();
   // dim, don't remove: nothing moves, books that don't match fade to a pale ghost
-  for (const it of items) for (const el of [it.el, it.cell, it.row]) el.classList.toggle('dim', filter !== 'All' && it.kind !== filter);
+  for (const it of items) for (const el of [it.el, it.cell, it.row, it.slab]) el.classList.toggle('dim', filter !== 'All' && it.kind !== filter);
 };
 drawFilters();
 
@@ -276,10 +287,13 @@ items.forEach(it => {
   it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}, ${it.year}</p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
   document.getElementById('grid').appendChild(it.cell);
+  it.slab = document.createElement('div'); it.slab.className = 'slab'; it.slab.textContent = it.title;
+  Object.assign(it.slab.style, { background: it.bg, color: it.fg });
+  document.getElementById('stack').appendChild(it.slab);
   const row = document.getElementById('index').insertRow();
   it.row = row;
   row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.author}</td><td>${it.kind}</td><td>${it.year}</td><td>${it.size}</td><td>${it.availability}</td>`;
-  it.el.onclick = it.cell.firstChild.onclick = row.onclick = () => { location.hash = 'item/' + it.n; };
+  it.el.onclick = it.slab.onclick = it.cell.firstChild.onclick = row.onclick = () => { location.hash = 'item/' + it.n; };
 });
 
 function size() {
@@ -296,6 +310,7 @@ function size() {
     label.style.fontSize = fs + 'px';
     label.style.visibility = fs < 4 ? 'hidden' : '';
     Object.assign(it.el.style, { width: t + 'px', height: it.h * mm + 'px' });
+    Object.assign(it.slab.style, { width: it.h * mm + 'px', height: t + 'px', fontSize: fs < 4 ? '0' : fs + 'px' });
     it.el.style.setProperty('--x', x + 'px');
     x += t + GAP;
     const g = 200 / 330;  // grid: px per mm, tallest item (330 mm) = 200 px
@@ -327,7 +342,7 @@ function arrive(v) {
     const vw = innerWidth, vh = innerHeight;
     for (const it of items) {
       if (it.el.hidden) continue;
-      const el = { shelf: it.el, grid: it.cell.firstChild, index: it.row }[v], r = el.getBoundingClientRect();
+      const el = { shelf: it.el, stack: it.slab, grid: it.cell.firstChild, index: it.row }[v], r = el.getBoundingClientRect();
       if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) continue;
       if (v === 'shelf') el.animate([{ transform: 'translateY(-36px)', opacity: 0 }, { transform: 'none' }],
         { duration: 850, delay: r.left / vw * 700, easing: 'cubic-bezier(.3, 1.2, .5, 1)', fill: 'backwards' });
@@ -341,11 +356,11 @@ function setView() {
   const m = location.hash.match(/^#item\/(\d+)$/);
   current = m && items.find(it => it.n === m[1]);
   const rm = location.hash.match(/^#res\/(\d+)$/);
-  const v = current ? 'item' : rm ? 'resitem' : ['#grid', '#resources', '#about'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
+  const v = current ? 'item' : rm ? 'resitem' : ['#grid', '#stack', '#resources', '#about'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
   if (v === 'about' && document.body.dataset.view !== 'about') aboutFrom = document.body.dataset.view === 'item' || document.body.dataset.view === 'resitem' ? list : document.body.dataset.view;
   if (v === 'resitem') list = 'resources'; else if (v !== 'item') list = v;
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
-  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'grid'].includes(v)) arrive(v);
+  if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'stack', 'grid'].includes(v)) arrive(v);
   if (v === 'resources') loadResources();
   // a resource opened straight from its link (reload, shared link): fetch just that block, don't wait for the whole channel
   if (rm) {
@@ -356,7 +371,9 @@ function setView() {
   // phone: a resource goes Back to the list (books keep Close)
   document.getElementById('close').textContent = v === 'resitem' && matchMedia('(max-width: 600px)').matches ? 'Back' : 'Close';
   document.body.dataset.view = v;
-  for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
+  const matter = ['shelf', 'stack', 'grid'].includes(v);
+  if (matter) lastMatter = v;
+  for (const b of document.querySelectorAll('#top [data-view], #views [data-view]')) b.classList.toggle('on', b.dataset.view === v || (b.dataset.view === 'matter' && matter));
   if (current) {
     page = 0;
     document.body.removeAttribute('data-info');  // each book opens on its scan, Information closed
@@ -531,7 +548,12 @@ let lastW = innerWidth;
 addEventListener('resize', () => { if (current && innerWidth !== lastW) showItem(); lastW = innerWidth; slide(); });
 document.fonts.ready.then(slide);
 // clicking the open view's name again goes back (so Layers of Glory toggles About)
-for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () => { location.hash = b.dataset.view === document.body.dataset.view && b.dataset.view === 'about' ? (aboutFrom || 'shelf') : b.dataset.view; };
+// Printed matter opens the last view used (Shelf / Stack / Grid)
+let lastMatter = 'shelf';
+for (const b of document.querySelectorAll('#top [data-view], #views [data-view]')) b.onclick = () => {
+  const d = b.dataset.view;
+  location.hash = d === 'about' && d === document.body.dataset.view ? (aboutFrom || lastMatter) : d === 'matter' ? lastMatter : d;
+};
 addEventListener('hashchange', setView);
 setView();
 size();
