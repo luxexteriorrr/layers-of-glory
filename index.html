@@ -282,8 +282,8 @@ filtersEl.onclick = e => {
 };
 drawFilters();
 
-// real items replace placeholders one by one: measured from the 300 dpi scan (px / 300 * 25.4)
-Object.assign(items[0], { kind: 'Book', h: 228.1, t: 24.55, spine: 'scans/01-spine.jpg', spineFlat: 'scans/01-spine-flat.jpg' });
+// real items replace placeholders one by one: measured from the 600 dpi scan (px / 600 * 25.4)
+Object.assign(items[0], { kind: 'Book', h: 227.8, t: 24.3, spine: 'scans/01-spine.jpg', spineFlat: 'scans/01-spine-flat.jpg' });
 
 items.forEach((it, i) => {
   it.el = document.createElement('div'); it.el.className = 'item';
