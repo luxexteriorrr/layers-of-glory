@@ -91,6 +91,13 @@
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
+  /* phone: Information replaces the scan; one row per detail, label left, value right */
+  @media (max-width: 600px) {
+    body[data-view="item"][data-info] #info { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-content: start;
+      left: 20px; right: 20px; width: auto; top: 80px; bottom: 90px; margin: 0; overflow-y: auto; }
+    #info dt, #info dd { margin: 0; padding: 8px 0 7px; border-top: 1px solid #e5e5e5; }
+    body[data-info] #viewer .img { visibility: hidden; }
+  }
   /* motion: CSS only, transform + opacity, off for reduced motion */
   /* position (translate) changes instantly, e.g. when filtering; only the hover lift (transform) animates */
   .item { translate: var(--x) 0; transform: translateY(var(--lift, 0)); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
