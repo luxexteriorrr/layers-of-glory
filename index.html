@@ -283,7 +283,13 @@ filtersEl.onclick = e => {
 drawFilters();
 
 // real items replace placeholders one by one: measured from the 600 dpi scan (px / 600 * 25.4)
-Object.assign(items[0], { kind: 'Book', h: 227.8, t: 24.3, spine: 'scans/01-spine.jpg', spineFlat: 'scans/01-spine-flat.jpg' });
+// meta = the real catalogue fields known so far; the rest stay placeholders
+const real = [
+  { h: 227.8, t: 24.3, meta: { title: 'Schriften Lettering Écritures', author: 'Walter Käch', designer: 'Dinamo', publisher: 'Dinamo Editions, Museum für Gestaltung Zürich' } },
+  { h: 261.7, t: 14.6, meta: { title: 'Letter Perfect: The Art of Modernist Typography 1896–1953', publisher: 'The Minneapolis Institute of Arts, Pomegranate' } },
+];
+real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
+  Object.assign(items[i], { kind: 'Book', h: r.h, t: r.t, meta: r.meta, spine: `scans/${n}-spine.jpg`, spineFlat: `scans/${n}-spine-flat.jpg` }); });
 
 items.forEach((it, i) => {
   it.el = document.createElement('div'); it.el.className = 'item';
@@ -303,7 +309,7 @@ items.forEach((it, i) => {
   it.binding = pick({ Book: ['Perfect bound', 'Sewn hardback', 'Swiss bound'], Magazine: ['Saddle stitched', 'Perfect bound'],
     Ephemera: ['Loose sheet', 'Folded'], Specimen: ['Saddle stitched', 'Loose sheets', 'Stapled'] }[it.kind]);
   it.availability = pick(['Borrowable', 'Scan only', 'On loan']);
-  if (i === 0) Object.assign(it, { title: 'Schriften Lettering Écritures', author: 'Walter Käch', designer: 'Dinamo', publisher: 'Dinamo Editions, Museum für Gestaltung Zürich' });
+  if (it.meta) Object.assign(it, it.meta);
   // a scanned spine replaces the flat colour and label (upright on the shelf, lying flat in the stack)
   if (it.spine) {
     it.el.style.background = `url(${it.spine}) center / 100% 100%`; it.el.textContent = '';
