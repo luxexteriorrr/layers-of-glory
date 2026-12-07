@@ -417,12 +417,12 @@ function showRes(id) {
     : src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
   if (pdf) renderPdf(viewer.querySelector('.rpdf'), b.attachment.url);
   document.getElementById('itemtitle').innerHTML = title;
-  // the bottom bar is one action: Visit <site> for a link, Open PDF / Open <file> for a file;
-  // uploaded straight to Are.na (no source, not a file) has nowhere to go, so no bar
+  // the bottom bar is one action: Visit <site> for a link, Open <file> for a file the page can't show;
+  // a PDF is already open here, and an upload to Are.na has nowhere to go, so those get no bar
   let host = ''; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
   const visit = document.getElementById('visit');
   visit.href = url;
-  visit.textContent = b.attachment ? `Open ${pdf ? 'PDF' : (b.attachment.extension || 'file').toUpperCase()} ↗` : host ? `Visit ${host} ↗` : '';
+  visit.textContent = pdf ? '' : b.attachment ? `Open ${(b.attachment.extension || 'file').toUpperCase()} ↗` : host ? `Visit ${host} ↗` : '';
   document.getElementById('resbar').hidden = !visit.textContent;
 }
 
