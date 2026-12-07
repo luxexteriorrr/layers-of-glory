@@ -302,6 +302,7 @@ const real = [
   // no spine scans: colour strips sampled from the covers; thicknesses estimated
   { kind: 'Magazine', h: 288.0, t: 4, w: 215.7, cover: true, spine: false, bg: '#367278', meta: { title: 'Техническая эстетика 5–6/1976', publisher: 'ВНИИТЭ', year: 1976 } },
   { h: 332.7, t: 8, w: 267.2, cover: true, spine: false, bg: '#fcd656', fg: '#111', meta: { title: 'Шрифт: альбом-пособие', author: 'О. В. Снарский' } },
+  { h: 339.5, t: 18.9, w: 224.4, cover: true, meta: { title: 'Фотонаборные шрифты: каталог-справочник', publisher: 'Книга, Москва', year: 1985 } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
