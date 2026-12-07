@@ -300,8 +300,10 @@ const real = [
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
-    r.spine !== false && { spine: `scans/${n}-spine.jpg`, spineFlat: `scans/${n}-spine-flat.jpg` }, r.bg && { bg: r.bg, fg: '#fff' },
-    r.w && { w: r.w }, r.cover && { cover: `scans/${n}-cover.jpg` }); });
+    r.spine !== false && { spine: `scans/web/${n}-spine.jpg`, spineFlat: `scans/web/${n}-spine-flat.jpg` }, r.bg && { bg: r.bg, fg: '#fff' },
+    r.w && { w: r.w }, r.cover && { cover: `scans/web/${n}-cover.jpg` }); });
+// a scan as a background, with its 48px copy painted underneath: shows instantly (soft, enlarged), the sharp one covers it once loaded
+const scan = src => `url(${src}) center / 100% 100%, url(${src.replace(/\/(web|grid)\//, '/tiny/')}) center / 100% 100%`;
 
 items.forEach((it, i) => {
   it.el = document.createElement('div'); it.el.className = 'item';
@@ -324,17 +326,17 @@ items.forEach((it, i) => {
   if (it.meta) Object.assign(it, it.meta);
   // a scanned spine replaces the flat colour and label (upright on the shelf, lying flat in the stack)
   if (it.spine) {
-    it.el.style.background = `url(${it.spine}) center / 100% 100%`; it.el.textContent = '';
+    it.el.style.background = scan(it.spine); it.el.textContent = '';
   }
   // grid cell: the same cover, flat, with name, then author and year, underneath
   it.cell = document.createElement('div'); it.cell.className = 'cell';
   it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><i>${it.author}, ${it.year}</i></p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
-  if (it.cover) { it.cell.firstChild.style.background = `url(${it.cover}) center / 100% 100%`; it.cell.firstChild.textContent = ''; }
+  if (it.cover) { it.cell.firstChild.style.background = scan(it.cover.replace('/web/', '/grid/')); it.cell.firstChild.textContent = ''; }  // grid uses the 700px copies
   document.getElementById('grid').appendChild(it.cell);
   it.slab = document.createElement('div'); it.slab.className = 'slab'; it.slab.textContent = it.spine ? '' : it.title;
   Object.assign(it.slab.style, { background: it.bg, color: it.fg });
-  if (it.spineFlat) it.slab.style.background = `url(${it.spineFlat}) center / 100% 100%`;
+  if (it.spineFlat) it.slab.style.background = scan(it.spineFlat);
   document.getElementById('stack').appendChild(it.slab);
   const row = document.getElementById('index').insertRow();
   it.row = row;
@@ -549,7 +551,7 @@ function showItem() {
   const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
   // crossfade: the old image fades out under the new one, then goes
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
-  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:url(${pg.img}) center / 100% 100%` : ''}">${pg.text}</div>`);
+  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = it.title;
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
