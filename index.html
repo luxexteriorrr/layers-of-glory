@@ -173,6 +173,10 @@ function size() {
     if (it.el.hidden) continue;
     const t = Math.max(it.t * mm, 3);
     it.rest = x + t / 2;  // centre on the shelf
+    // spine label: as big as the spine allows (max 11px) across its width and along its height; hidden below 4px
+    const label = it.el.firstChild, fs = Math.min(11, t * 0.62, (it.h * mm - 16) / (it.title.length * 0.8));
+    label.style.fontSize = fs + 'px';
+    label.style.visibility = fs < 4 ? 'hidden' : '';
     Object.assign(it.el.style, { width: t + 'px', height: it.h * mm + 'px' });
     it.el.style.setProperty('--x', x + 'px');
     x += t + GAP;
