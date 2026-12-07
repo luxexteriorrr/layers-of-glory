@@ -88,7 +88,7 @@
     #reslist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; align-items: end; }
     #reslist a { display: flex; flex-direction: column; font-size: 12px; }
     #reslist a img { display: block; width: 100%; height: auto; margin-bottom: 8px; order: 0; }
-    #reslist a span:last-of-type { order: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #reslist a span:last-of-type { order: 1; min-height: 2.7em; /* always two lines' room: pictures share one bottom line, titles start level */ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     #reslist a span:first-of-type { order: 2; } }
   #peek { position: fixed; z-index: 3; right: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; opacity: 0; transition: opacity .2s; }  /* one fixed spot, bottom-right, in its own margin */
   #peek.on { opacity: 1; }
@@ -422,7 +422,7 @@ function showRes(id) {
   let host = ''; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
   const visit = document.getElementById('visit');
   visit.href = url;
-  visit.textContent = pdf ? '' : b.attachment ? `Open ${(b.attachment.extension || 'file').toUpperCase()} ↗` : host ? `Visit ${host} ↗` : '';
+  visit.textContent = pdf ? '' : b.attachment ? `Open ${(b.attachment.extension || 'file').toUpperCase()}` : host ? `Visit ${host}` : '';
   document.getElementById('resbar').hidden = !visit.textContent;
 }
 
