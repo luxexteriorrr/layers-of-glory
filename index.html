@@ -35,7 +35,7 @@
   @media (max-width: 600px) {
     #bottom { gap: 6px; }
     #filtbar:not(.open) #filters > :not(.on) { display: none; }
-    #filtbar.open { position: absolute; right: 0; bottom: 0; flex-direction: column; overflow: visible; }
+    #filtbar.open { position: absolute; bottom: 0; flex-direction: column; overflow: visible; }
     #filtbar.open button { text-align: left; }
   }
   [hidden] { display: none !important; }
@@ -267,6 +267,7 @@ function drawFilters() {
 // phone: open/close the collapsed filter list; the open list leaves its closed width as room, so the view pill doesn't move
 const filtbar = document.getElementById('filtbar'), bottomEl = document.getElementById('bottom');
 function openFilters(open) {
+  filtbar.style.left = open ? filtbar.offsetLeft + 'px' : '';  // the list grows right from where the closed pill sat, never over Grid
   bottomEl.style.paddingRight = open ? filtbar.offsetWidth + 6 + 'px' : '';
   filtbar.classList.toggle('open', open); slide();
 }
