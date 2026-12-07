@@ -108,7 +108,7 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><i class="ind"></i><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index">Index</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><span>Layers of Glory</span><button data-view="shelf">Shelf</button><button data-view="grid">Grid</button><button data-view="index" hidden>Index</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
 <nav class="bar" id="bottom"><i class="ind"></i><span id="filters" style="display:contents"></span></nav>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
@@ -249,7 +249,7 @@ function arrive(v) {
 function setView() {
   const m = location.hash.match(/^#item\/(\d+)$/);
   current = m && items.find(it => it.n === m[1]);
-  const v = current ? 'item' : ['#grid', '#index'].includes(location.hash) ? location.hash.slice(1) : 'shelf';
+  const v = current ? 'item' : ['#grid'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
   if (v !== 'item') list = v;
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
   if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && v !== 'index' && v !== 'item') arrive(v);
