@@ -9,9 +9,9 @@
   /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
   @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
   html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
-  /* nav: one warm paper-grey pill per bar; a black chip slides inside it to the active item, whose type turns white */
+  /* nav: one neutral grey pill per bar; a black chip slides inside it to the active item, whose type turns white */
   .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px; font-size: 13px;
-         background: rgb(230 226 216 / 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+         background: rgb(226 226 226 / 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .bar > *, .bar > span > button { position: relative; z-index: 1; font: inherit; color: inherit; background: none; border: 0;
     padding: 9px 16px 8px; white-space: nowrap; cursor: pointer; transition: color .3s; }
   .bar > span#filters, .bar > span#pages { display: contents; }
