@@ -170,9 +170,9 @@ items.forEach(it => {
   it.binding = pick({ Book: ['Perfect bound', 'Sewn hardback', 'Swiss bound'], Magazine: ['Saddle stitched', 'Perfect bound'],
     Ephemera: ['Loose sheet', 'Folded'], Specimen: ['Saddle stitched', 'Loose sheets', 'Stapled'] }[it.kind]);
   it.availability = pick(['Borrowable', 'Scan only', 'On loan']);
-  // grid cell: the same cover, flat, with name / author / type · year · size underneath
+  // grid cell: the same cover, flat, with name, then author and year, underneath
   it.cell = document.createElement('div'); it.cell.className = 'cell';
-  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}<br>${it.kind} · ${it.year} · ${it.size}</p>`;
+  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}, ${it.year}</p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
   document.getElementById('grid').appendChild(it.cell);
   const row = document.getElementById('index').insertRow();
