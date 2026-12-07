@@ -42,7 +42,7 @@
   html::-webkit-scrollbar { display: none; }
   #track { height: 100%; }
   #stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; }
-  @media (min-width: 601px) { #stage .item { bottom: 24vh; } }  /* desktop: shelf line a bit lower, room for the larger spines */
+  @media (min-width: 601px) { #stage .item { bottom: var(--shelf, 24vh); } }  /* desktop: tallest spine centred in the page height (set in size()) */
   .item { position: absolute; bottom: 30vh; left: var(--off, 0); box-sizing: border-box; overflow: hidden; }
   .item span { position: absolute; left: 50%; top: 8px; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; }
   .cover { padding: 10px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; }
@@ -284,7 +284,7 @@ items.forEach(it => {
 
 function size() {
   const big = innerWidth > 600;  // desktop shelf a little larger; the tallest spine still clears the top bar
-  const mm = Math.min(innerHeight * (big ? 0.66 : 0.55) / 330, big ? 2.8 : 2.2);  // px per mm, one scale for everything (true relative size)
+  const mm = Math.min(innerHeight * (big ? 0.64 : 0.55) / 330, big ? 2.8 : 2.2);  // px per mm, one scale for everything (true relative size)
   let x = 0;
   for (const it of items) {
     if (it.el.hidden) continue;
@@ -302,6 +302,7 @@ function size() {
   }
   // scroll length = shelf length, so the screen centre travels from the first spine to the last
   track.style.width = (x + innerWidth) + 'px';
+  stage.style.setProperty('--shelf', (innerHeight - Math.max(...items.map(it => it.h)) * mm) / 2 + 'px');
   render();
 }
 
