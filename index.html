@@ -79,7 +79,9 @@
   #res a:hover { color: #999; }
   #res i { font-style: normal; color: #bbb; }  /* the slash between titles */
   @media (max-width: 600px) { #res { padding: 80px 20px 110px; } }
-  #peek { position: fixed; z-index: 3; left: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; display: none; }  /* one fixed spot, bottom-left */
+  #peek { position: fixed; z-index: 3; right: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; opacity: 0; transition: opacity .2s; }  /* one fixed spot, bottom-right, in its own margin */
+  #peek.on { opacity: 1; }
+  @media (hover: hover) and (min-width: 900px) { #res { padding-right: 320px; } }  /* the text column stops short of the preview */
   @media (hover: none) { #peek { display: none !important; } }
   body[data-view="resources"] #res { display: block; animation: fade .4s ease-out; }
   body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
@@ -286,7 +288,7 @@ function setView() {
   if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'grid'].includes(v)) arrive(v);
   if (v === 'resources') loadResources();
   if (rm) loadResources().then(() => showRes(rm[1]));
-  document.getElementById('peek').style.display = 'none';
+  document.getElementById('peek').classList.remove('on');
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll('#top [data-view]')) b.classList.toggle('on', b.dataset.view === v);
   if (current) {
@@ -321,9 +323,14 @@ async function fetchResources() {
 }
 // thumbnail by the cursor (mouse only; on touch a tap just opens the link)
 const peek = document.getElementById('peek'), resEl = document.getElementById('res');
-resEl.addEventListener('mouseover', e => { const a = e.target.closest('a'); if (a?.dataset.img) { peek.src = a.dataset.img; peek.style.display = 'block'; } else peek.style.display = 'none'; });
-resEl.addEventListener('mouseleave', () => { peek.style.display = 'none'; });
-resEl.addEventListener('mousemove', e => { peek.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`; });
+// swap the picture only once it has loaded (no flash of the previous one); the slashes between titles keep the last picture
+resEl.addEventListener('mouseover', e => {
+  const src = e.target.closest('a')?.dataset.img; if (!src || peek.dataset.want === src) return;
+  peek.dataset.want = src; const img = new Image();
+  img.onload = () => { if (peek.dataset.want === src) { peek.src = src; peek.classList.add('on'); } };
+  img.src = src;
+});
+resEl.addEventListener('mouseleave', () => { peek.classList.remove('on'); peek.dataset.want = ''; });
 
 // one resource inside the site: Are.na's picture (or the text), its type and source, and Visit to go to it
 function showRes(id) {
