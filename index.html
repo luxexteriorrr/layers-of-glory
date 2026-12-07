@@ -389,6 +389,7 @@ function setView() {
   document.getElementById('peek').classList.remove('on');
   // phone: a resource goes Back to the list (books keep Close)
   document.getElementById('close').textContent = v === 'resitem' && matchMedia('(max-width: 600px)').matches ? 'Back' : 'Close';
+  const topBar = document.getElementById('top'), w0 = topBar.offsetWidth, shown0 = [...topBar.children].filter(b => b.offsetWidth);
   document.body.dataset.view = v;
   const matter = ['shelf', 'stack', 'grid'].includes(v);
   if (matter) lastMatter = v;
@@ -400,6 +401,13 @@ function setView() {
     showItem();
   }
   slide();
+  // phone top bar swapping Printed matter <-> Shelf Stack Grid: the pill eases to its new width (same timing as the chip), new labels fade in
+  const w1 = topBar.offsetWidth;
+  if (w0 && w1 && w0 !== w1) {
+    const ease = { duration: 450, easing: 'cubic-bezier(.2, .7, .2, 1)' };
+    topBar.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], ease);
+    for (const b of topBar.children) if (b.offsetWidth && !shown0.includes(b) && b.tagName === 'BUTTON') b.animate([{ opacity: 0 }, { opacity: 1 }], ease);
+  }
 }
 
 // Resources (titles arrive HTML-encoded from Are.na, so esc decodes first, then escapes): every block of one public Are.na channel (no key needed), loaded once, the first time the page opens
