@@ -81,7 +81,10 @@
   #reslist a span:first-child { color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #reslist a:hover, #reslist a:hover span:first-child { color: #000; }
   #reslist:hover a:not(:hover) span:last-child { color: #999; }  /* hovering one row greys the other titles */
-  @media (max-width: 600px) { #res { padding: 80px 20px 110px; } #reslist a { grid-template-columns: 7em minmax(0, 1fr); column-gap: 12px; } }
+  @media (max-width: 600px) { #res { padding: 80px 20px 110px; } /* phone: title over source, full width, a little air between entries */
+    #reslist a { display: flex; flex-direction: column-reverse; margin-bottom: 14px; }
+    #reslist a span:last-child { font-size: 14px; }
+    #reslist a span:first-child { font-size: 12px; } }
   #peek { position: fixed; z-index: 3; right: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; opacity: 0; transition: opacity .2s; }  /* one fixed spot, bottom-right, in its own margin */
   #peek.on { opacity: 1; }
   /* wide screens: two halves, the running text on the left, the preview large and centred in the right half */
