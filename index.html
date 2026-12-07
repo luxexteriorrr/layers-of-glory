@@ -91,11 +91,11 @@
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
-  /* phone: Information replaces the scan; one row per detail, label left, value right */
+  /* phone: Information replaces the scan; one row per detail, label left, value right, no rules */
   @media (max-width: 600px) {
     body[data-view="item"][data-info] #info { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-content: start;
       left: 20px; right: 20px; width: auto; top: 80px; bottom: 90px; margin: 0; overflow-y: auto; }
-    #info dt, #info dd { margin: 0; padding: 8px 0 7px; border-top: 1px solid #e5e5e5; }
+    #info dt, #info dd { margin: 0; padding: 7px 0; }
     body[data-info] #viewer .img { visibility: hidden; }
   }
   /* motion: CSS only, transform + opacity, off for reduced motion */
@@ -300,6 +300,25 @@ function showItem() {
   slide();
 }
 viewer.onclick = () => { page = (page + 1) % pages(current).length; showItem(); };
+// phone: swipe the image sideways; it follows the finger, past 50px it slides off and the next one slides in
+let sx = null, sy = 0, dx = 0;
+const shown = () => viewer.querySelector('.img:not(.out)');
+viewer.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; shown().style.transition = 'none'; }, { passive: true });
+viewer.addEventListener('touchmove', e => {
+  if (sx === null) return;
+  dx = e.touches[0].clientX - sx;
+  if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) shown().style.translate = dx + 'px 0';
+}, { passive: true });
+viewer.addEventListener('touchend', e => {
+  const img = shown(); sx = null;
+  img.style.transition = 'translate .35s cubic-bezier(.2, .7, .2, 1), opacity .35s ease-out';
+  if (Math.abs(dx) < 50) { img.style.translate = ''; return; }  // a tap or a short drag: snap back (a tap still turns the page)
+  e.preventDefault();  // no click after a swipe
+  const step = dx < 0 ? 1 : -1, n = pages(current).length;
+  img.style.translate = (dx < 0 ? -1 : 1) * innerWidth + 'px 0';
+  page = (page + step + n) % n; showItem();
+  shown().animate([{ translate: (dx < 0 ? 1 : -1) * innerWidth * 0.4 + 'px 0' }, { translate: '0 0' }], { duration: 350, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+});
 document.getElementById('infobtn').onclick = e => { e.currentTarget.classList.toggle('on', document.body.toggleAttribute('data-info')); };
 document.getElementById('close').onclick = () => { location.hash = list; };
 document.getElementById('pages').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; showItem(); } };
