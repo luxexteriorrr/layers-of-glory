@@ -93,7 +93,7 @@
   /* motion: CSS only, transform + opacity, off for reduced motion */
   /* position (translate) changes instantly, e.g. when filtering; only the hover lift (transform) animates */
   .item { translate: var(--x) 0; transform: translateY(var(--lift, 0)); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-  .item:hover { --lift: -14px; }
+  @media (hover: hover) { .item:hover { --lift: -14px; } }  /* no lift on touch: a tap would leave it stuck up */
   /* filter: non-matching items fade to a ghost in place */
   .item, .cell, #index tr { transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .5s ease; }
   .dim { opacity: .15; }
