@@ -282,12 +282,15 @@ filtersEl.onclick = e => {
 };
 drawFilters();
 
-items.forEach(it => {
+// real items replace placeholders one by one: measured from the 300 dpi scan (px / 300 * 25.4)
+Object.assign(items[0], { kind: 'Book', h: 228.1, t: 24.55, spine: 'scans/01-spine.jpg', spineFlat: 'scans/01-spine-flat.jpg' });
+
+items.forEach((it, i) => {
   it.el = document.createElement('div'); it.el.className = 'item';
   it.el.innerHTML = `<span>${it.title}</span>`;
   Object.assign(it.el.style, { background: it.bg, color: it.fg });
   stage.appendChild(it.el);
-  it.n = it.title.slice(-2);
+  it.n = String(i + 1).padStart(2, '0');
   it.year = 1960 + (+it.n * 7) % 60;  // shortcut: placeholder year
   it.author = `Author ${it.n}`;       // shortcut: placeholder author
   it.size = `${Math.round(it.h)} × ${Math.round(it.w)} mm`;
@@ -300,13 +303,19 @@ items.forEach(it => {
   it.binding = pick({ Book: ['Perfect bound', 'Sewn hardback', 'Swiss bound'], Magazine: ['Saddle stitched', 'Perfect bound'],
     Ephemera: ['Loose sheet', 'Folded'], Specimen: ['Saddle stitched', 'Loose sheets', 'Stapled'] }[it.kind]);
   it.availability = pick(['Borrowable', 'Scan only', 'On loan']);
+  if (i === 0) Object.assign(it, { title: 'Schriften Lettering Écritures', author: 'Walter Käch', designer: 'Dinamo', publisher: 'Dinamo Editions, Museum für Gestaltung Zürich' });
+  // a scanned spine replaces the flat colour and label (upright on the shelf, lying flat in the stack)
+  if (it.spine) {
+    it.el.style.background = `url(${it.spine}) center / 100% 100%`; it.el.textContent = '';
+  }
   // grid cell: the same cover, flat, with name, then author and year, underneath
   it.cell = document.createElement('div'); it.cell.className = 'cell';
   it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}, ${it.year}</p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
   document.getElementById('grid').appendChild(it.cell);
-  it.slab = document.createElement('div'); it.slab.className = 'slab'; it.slab.textContent = it.title;
+  it.slab = document.createElement('div'); it.slab.className = 'slab'; it.slab.textContent = it.spine ? '' : it.title;
   Object.assign(it.slab.style, { background: it.bg, color: it.fg });
+  if (it.spineFlat) it.slab.style.background = `url(${it.spineFlat}) center / 100% 100%`;
   document.getElementById('stack').appendChild(it.slab);
   const row = document.getElementById('index').insertRow();
   it.row = row;
@@ -325,8 +334,7 @@ function size() {
     it.rest = x + t / 2;  // centre on the shelf
     // spine label: as big as the spine allows (max 11px) across its width and along its height; hidden below 4px
     const label = it.el.firstChild, fs = Math.min(11, t * 0.62, (it.h * mm - 16) / (it.title.length * 0.8));
-    label.style.fontSize = fs + 'px';
-    label.style.visibility = fs < 4 ? 'hidden' : '';
+    if (label) { label.style.fontSize = fs + 'px'; label.style.visibility = fs < 4 ? 'hidden' : ''; }
     Object.assign(it.el.style, { width: t + 'px', height: it.h * mm + 'px' });
     Object.assign(it.slab.style, { width: it.h * mm + 'px', height: t + 'px', fontSize: fs < 4 ? '0' : fs + 'px' });
     it.el.style.setProperty('--x', x + 'px');
