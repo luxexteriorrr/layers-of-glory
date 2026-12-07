@@ -63,7 +63,7 @@
   /* grid view: covers at true relative scale, bottom-aligned in equal cells, label underneath */
   /* grid spacing: 40px margins and column gutters, 72px between rows; clear of the top and bottom bars */
   #grid { display: none; box-sizing: border-box; padding: 110px 40px 130px; gap: 0 40px;
-          grid-template-columns: repeat(6, minmax(0, 1fr)); }  /* desktop: 6 columns, covers scaled to fill them (size()) */
+          grid-template-columns: repeat(4, minmax(0, 1fr)); }  /* desktop: 4 columns, covers scaled to fill them (size()) */
   @media (max-width: 600px) { #grid { padding: 90px 20px 110px; gap: 0 20px; --rowgap: 48px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .cell { display: grid; grid-template-rows: subgrid; grid-row: span 2; justify-items: center; min-width: 0; }  /* covers share a bottom line per row; captions hang below at their own length */
   .cell .cover { align-self: end; }
@@ -361,7 +361,7 @@ function size() {
     Object.assign(it.slab.style, { width: it.h * mm + 'px', height: t + 'px', fontSize: fs < 4 ? '0' : fs + 'px' });
     it.el.style.setProperty('--x', x + 'px');
     x += t + GAP;
-    const g = big ? (innerWidth - 80 - 5 * 40) / 6 / Math.max(...items.map(i => i.w)) : 200 / 330;  // grid px per mm: desktop = widest cover fills a column; phone 330 mm = 200 px (wider ones shrink to fit)
+    const g = big ? (innerWidth - 80 - 3 * 40) / 4 / Math.max(...items.map(i => i.w)) : 200 / 330;  // grid px per mm: desktop = widest cover fills a column; phone 330 mm = 200 px (wider ones shrink to fit)
     Object.assign(it.cell.firstChild.style, { width: `min(${it.w * g}px, 100%)`, aspectRatio: `${it.w} / ${it.h}` });
   }
   // scroll length = shelf length, so the screen centre travels from the first spine to the last
