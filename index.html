@@ -97,6 +97,7 @@
   body[data-view="resitem"] #itemtop, body[data-view="resitem"] #resbar { display: flex; }
   body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
   #resbar { display: none; bottom: 16px; }
+  #viewer .rpdf { padding: 0; border: 0; width: min(900px, 86vw); height: calc(100vh - 180px); background: #eee; }
   #viewer .rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
   #viewer .rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }  /* the filters are for the shelf */
   .item, .cell .cover { cursor: pointer; }
@@ -347,12 +348,18 @@ function showRes(id) {
   const r = resBlocks[id]; if (!r || document.body.dataset.view !== 'resitem') return;
   const { b, url, title } = r, src = b.image?.large?.url || b.image?.display?.url;
   for (const old of viewer.querySelectorAll('.img')) old.remove();
-  viewer.insertAdjacentHTML('beforeend', src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
+  const pdf = b.attachment?.content_type === 'application/pdf';
+  // a PDF reads inside the page (the browser's own PDF viewer); pictures and text as before
+  viewer.insertAdjacentHTML('beforeend', pdf ? `<iframe class="img rpdf" src="${esc(b.attachment.url)}" title="${title}"></iframe>`
+    : src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
   document.getElementById('itemtitle').innerHTML = title;
   document.getElementById('restype').textContent = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
   let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
   document.getElementById('ressrc').textContent = host;
   document.getElementById('visit').href = url;
+  // uploaded straight to Are.na (no source, not a file): nowhere else to go, so no source and no Visit
+  const own = !b.source?.url && !b.attachment;
+  document.getElementById('ressrc').hidden = document.getElementById('visit').hidden = own;
 }
 
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
