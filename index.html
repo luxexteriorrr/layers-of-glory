@@ -44,6 +44,9 @@
   html { scrollbar-width: none; }               /* page scrollbar hidden too (Grid, Index) */
   html::-webkit-scrollbar { display: none; }
   #track { height: 100%; }
+  /* shelf: the page itself never scrolls or bounces; a vertical drag on the phone did, and dragged the bars and shelf with it */
+  html:has(> body[data-view="shelf"]) { overflow: hidden; overscroll-behavior: none; }
+  #scroller { touch-action: pan-x; overscroll-behavior: none; }
   #stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; }
   @media (min-width: 601px) { #stage .item { bottom: var(--shelf, 24vh); } }  /* desktop: tallest spine centred in the page height (set in size()) */
   .item { position: absolute; bottom: 30vh; left: var(--off, 0); box-sizing: border-box; overflow: hidden; }
@@ -330,7 +333,9 @@ function render() {
 let queued = false;
 const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
 scroller.addEventListener('scroll', schedule, { passive: true });
-addEventListener('resize', size);
+// phones: the browser bars showing/hiding change the height on every scroll; only a width change (rotation) resizes the shelf
+let sizeW = innerWidth;
+addEventListener('resize', () => { if (matchMedia('(hover: none)').matches && innerWidth === sizeW) return; sizeW = innerWidth; size(); });
 // Shelf / Grid toggle, kept in the URL hash so a reload stays on the same view
 let aboutFrom = null, list = 'shelf', current = null, page = 0;  // list = the view an item was opened from
 // Shelf: spines drop in from just above and settle, sweeping left to right. Grid: covers are laid down
