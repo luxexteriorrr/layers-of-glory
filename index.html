@@ -282,7 +282,8 @@ items.forEach(it => {
 });
 
 function size() {
-  const mm = Math.min(innerHeight * 0.55 / 330, 2.2);  // px per mm, one scale for everything (true relative size)
+  const big = innerWidth > 600;  // desktop shelf a little larger; the tallest spine still clears the top bar
+  const mm = Math.min(innerHeight * (big ? 0.6 : 0.55) / 330, big ? 2.4 : 2.2);  // px per mm, one scale for everything (true relative size)
   let x = 0;
   for (const it of items) {
     if (it.el.hidden) continue;
