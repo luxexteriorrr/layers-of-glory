@@ -535,6 +535,7 @@ for (const b of document.querySelectorAll('#top [data-view]')) b.onclick = () =>
 addEventListener('hashchange', setView);
 setView();
 size();
+scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2; render();  // load with the middle of the shelf at the screen centre
 </script>
 <!-- Smooth scroll: Lenis, as on the LOTV trial theme. Desktop only; phones keep native scrolling. -->
 <script src="https://unpkg.com/lenis@1/dist/lenis.min.js"></script>
