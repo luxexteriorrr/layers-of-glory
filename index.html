@@ -77,7 +77,8 @@
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
   /* motion: CSS only, transform + opacity, off for reduced motion */
-  .item { transform: translate(var(--x), var(--lift, 0)); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  /* position (translate) changes instantly, e.g. when filtering; only the hover lift (transform) animates */
+  .item { translate: var(--x) 0; transform: translateY(var(--lift, 0)); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
   .item:hover { --lift: -14px; }
   .cell .cover { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
   .cell .cover:hover { transform: translateY(-6px); }
