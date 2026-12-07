@@ -57,18 +57,21 @@
   #scroller { touch-action: pan-x; overscroll-behavior: none; }
   #stage { position: sticky; left: 0; width: 100vw; height: 100%; overflow: hidden; }
   @media (min-width: 601px) { #stage .item { bottom: var(--shelf, 24vh); } }  /* desktop: tallest spine centred in the page height (set in size()) */
-  .item { position: absolute; bottom: 30vh; left: var(--off, 0); box-sizing: border-box; overflow: hidden; }
+  .item { position: absolute; bottom: 26vh; left: var(--off, 0); box-sizing: border-box; overflow: hidden; }
   .item span { position: absolute; left: 50%; top: 8px; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; }
   .cover { padding: 10px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; }
   /* grid view: covers at true relative scale, bottom-aligned in equal cells, label underneath */
   /* grid spacing: 40px margins and column gutters, 72px between rows; clear of the top and bottom bars */
-  #grid { display: none; box-sizing: border-box; padding: 110px 40px 130px; gap: 72px 40px;
+  #grid { display: none; box-sizing: border-box; padding: 110px 40px 130px; gap: 0 40px;
           grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  @media (max-width: 600px) { #grid { padding: 90px 20px 110px; gap: 48px 20px; grid-template-columns: repeat(2, 1fr); } }
-  .cell { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-  .cell .cover { box-sizing: border-box; overflow: hidden; }
-  .cell p { margin: 12px 0 0; font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
+  @media (max-width: 600px) { #grid { padding: 90px 20px 110px; gap: 0 20px; --rowgap: 48px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cell { display: grid; grid-template-rows: subgrid; grid-row: span 2; justify-items: center; min-width: 0; }  /* covers share a bottom line per row; captions hang below at their own length */
+  .cell .cover { align-self: end; }
+  .cell .cover { box-sizing: border-box; overflow: hidden; max-width: 100%; }  /* a cover wider than its column shrinks, keeping its proportions */
+  /* every caption is the same height (2-line name, 1-line author), so covers share a bottom line and names start level across a row */
+  .cell p { width: 100%; margin: 12px 0 var(--rowgap, 72px); font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
   .cell p span { color: #000; }  /* name in black, the rest grey */
+  .cell p i { display: block; font-style: normal; }
   body[data-view="grid"] #grid { display: grid; }
   /* stack: the shelf's spines lying flat, one on another, at the same true scale; the page scrolls */
   #stack { display: none; flex-direction: column; align-items: center; gap: 2px; padding: 110px 20px 130px; }
@@ -325,7 +328,7 @@ items.forEach((it, i) => {
   }
   // grid cell: the same cover, flat, with name, then author and year, underneath
   it.cell = document.createElement('div'); it.cell.className = 'cell';
-  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}, ${it.year}</p>`;
+  it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><i>${it.author}, ${it.year}</i></p>`;
   Object.assign(it.cell.firstChild.style, { background: it.bg, color: it.fg });
   if (it.cover) { it.cell.firstChild.style.background = `url(${it.cover}) center / 100% 100%`; it.cell.firstChild.textContent = ''; }
   document.getElementById('grid').appendChild(it.cell);
@@ -342,7 +345,7 @@ items.forEach((it, i) => {
 function size() {
   const big = innerWidth > 600;
   const tallest = Math.max(...items.map(it => it.h));
-  const mm = big ? (innerHeight - 136) / tallest : Math.min(innerHeight * 0.55 / 330, 2.2);  // desktop: tallest spine fills the height, 16px clear of the top and bottom bars (52 + 16 each side); one scale for everything (true relative size)
+  const mm = big ? (innerHeight - 136) / tallest : innerHeight * 0.62 / tallest;  // desktop: tallest spine fills the height, 16px clear of the top and bottom bars (52 + 16 each side); one scale for everything (true relative size)
   let x = 0;
   for (const it of items) {
     if (it.el.hidden) continue;
@@ -356,7 +359,7 @@ function size() {
     it.el.style.setProperty('--x', x + 'px');
     x += t + GAP;
     const g = 200 / 330;  // grid: px per mm, tallest item (330 mm) = 200 px
-    Object.assign(it.cell.firstChild.style, { width: it.w * g + 'px', height: it.h * g + 'px' });
+    Object.assign(it.cell.firstChild.style, { width: `min(${it.w * g}px, 100%)`, aspectRatio: `${it.w} / ${it.h}` });
   }
   // scroll length = shelf length, so the screen centre travels from the first spine to the last
   track.style.width = (x + innerWidth) + 'px';
@@ -609,7 +612,7 @@ for (const b of document.querySelectorAll('#top [data-view], #views [data-view]'
 addEventListener('hashchange', setView);
 setView();
 size();
-scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2; render();  // load with the middle of the shelf at the screen centre
+if (innerWidth > 600) { scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2; render(); }  // desktop loads with the middle of the shelf at the screen centre; phone at the start
 </script>
 <!-- Smooth scroll: Lenis, as on the LOTV trial theme. Desktop only; phones keep native scrolling. -->
 <script src="https://unpkg.com/lenis@1/dist/lenis.min.js"></script>
