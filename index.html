@@ -91,17 +91,17 @@
   @media (hover: none) { #peek { display: none !important; } }
   body[data-view="resources"] #res { display: block; animation: fade .4s ease-out; }
   body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
-  body[data-view="resources"] #bottom { display: none; }
+  body[data-view="resources"] #bottom { display: none; }  /* the filters are for the shelf */
   /* a resource opens inside the site, like a book: picture in the middle, title + Close on top, type, source and Visit below */
   body[data-view="resitem"] #viewer { display: grid; place-items: center; cursor: default; }
   body[data-view="resitem"] #itemtop, body[data-view="resitem"] #resbar { display: flex; }
   body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
   #resbar { display: none; bottom: 16px; }
-  #viewer .rpdf { padding: 0; width: min(720px, 86vw); height: calc(100vh - 180px); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; text-transform: none; letter-spacing: 0; }
+  #viewer .img.rpdf { padding: 0; width: min(720px, 86vw); height: calc(100vh - 180px); overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 20px; text-transform: none; letter-spacing: 0; }
   #viewer .rpdf::-webkit-scrollbar { display: none; }
   #viewer .rpdf canvas { display: block; flex: none; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }  /* a sheet on white, like the covers */
-  #viewer .rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
-  #viewer .rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }  /* the filters are for the shelf */
+  #viewer .img.rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
+  #viewer .img.rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }
   .item, .cell .cover { cursor: pointer; }
   .bar a { text-decoration: none; }
   /* item view: a white layer over the list (so the shelf keeps its scroll), one image at a time */
