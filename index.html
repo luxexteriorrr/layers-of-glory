@@ -128,9 +128,10 @@
   #itemtop { top: 16px; }
   /* desktop: Information shows only while the top bar is hovered (or while it is open) */
   @media (hover: hover) {
-    /* it opens out of the bar: width, side padding and opacity ease together, so the bar widens smoothly instead of jumping */
-    #infobtn { max-width: 140px; overflow: hidden; transition: max-width .4s cubic-bezier(.2, .7, .2, 1), padding .4s cubic-bezier(.2, .7, .2, 1), opacity .3s ease; }
-    #itemtop:not(:hover) #infobtn:not(.on) { max-width: 0; padding-left: 0; padding-right: 0; opacity: 0; }
+    /* only a fade: its space stays in the bar, so the bar never changes width (animating the width made the centred bar
+       and its text shimmer, and the moving edge flickered the hover) */
+    #infobtn { transition: opacity .25s ease; }
+    #itemtop:not(:hover) #infobtn:not(.on) { opacity: 0; }
   }
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #itembar { bottom: 16px; }
