@@ -32,10 +32,12 @@
   #bottom { position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
   #bottom .bar { position: relative; left: auto; transform: none; }
   /* phone: one pill that swaps: Shelf Stack Grid Filter <-> the filters; choosing one swaps back */
-  #fbtn { display: none; }
+  /* phone: the views live in the top bar (in place of Printed matter while you're in it); the bottom keeps only the filters */
+  #fbtn, #top .pv { display: none; }
   @media (max-width: 600px) {
-    #fbtn { display: block; }
-    #bottom:not(.fmode) #filtbar, #bottom.fmode #views { display: none; }
+    #views { display: none; }
+    body:is([data-view="shelf"], [data-view="stack"], [data-view="grid"]) #top .pv { display: block; }
+    body:is([data-view="shelf"], [data-view="stack"], [data-view="grid"]) #top [data-view="matter"] { display: none; }
   }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* iPhone: no auto-enlarged lines */
@@ -202,7 +204,7 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button data-view="resources">Resources</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button><button data-view="resources">Resources</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
 <div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
@@ -252,7 +254,7 @@ function measureInfo() { const b = document.getElementById('infobtn'); if (b.off
 function slide() {
   measureInfo();
   for (const bar of document.querySelectorAll('.bar')) {
-    const ind = bar.querySelector('.ind'), on = bar.querySelector('.on');
+    const ind = bar.querySelector('.ind'), on = [...bar.querySelectorAll('.on')].find(e => e.offsetWidth);  // first visible one (phone top bar hides Printed matter)
     if (!ind || !on || !on.offsetWidth) continue;
     if (!ind.offsetWidth) { ind.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { ind.style.transition = ''; })); }
     ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px';
