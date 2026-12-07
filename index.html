@@ -9,16 +9,15 @@
   /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
   @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
   html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
-  /* nav: one neutral grey pill per bar; a chip slides inside it to the active item. The chip is white in difference mode:
-     over the grey it reads near-black and turns the black type white exactly where it covers it, so nothing blinks mid-slide */
+  /* nav: one neutral grey pill per bar; a white chip slides behind the type to the active item (type never changes colour) */
   .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px; font-size: 13px;
          background: rgb(226 226 226 / 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .bar > *, .bar > span > button { position: relative; z-index: 1; font: inherit; color: inherit; background: none; border: 0;
     padding: 9px 16px 8px; white-space: nowrap; cursor: pointer; }
   .bar > span#filters, .bar > span#pages { display: contents; }
-  .bar > .ind { position: absolute; z-index: 2; mix-blend-mode: difference; top: 3px; left: 0; height: calc(100% - 6px); width: 0; padding: 0; pointer-events: none;
+  .bar > .ind { position: absolute; z-index: 0; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); top: 3px; left: 0; height: calc(100% - 6px); width: 0; padding: 0; pointer-events: none;
     background: #fff; transition: transform .45s cubic-bezier(.2, .7, .2, 1), width .45s cubic-bezier(.2, .7, .2, 1); }
-  #infobtn.on { background: #111; color: #fff; }
+  #infobtn.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   /* phones: never wider than the screen; tighter type and padding, and the bar scrolls sideways if it still doesn't fit */
   .bar { box-sizing: border-box; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
   .bar::-webkit-scrollbar { display: none; }
