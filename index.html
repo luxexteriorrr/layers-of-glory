@@ -72,16 +72,14 @@
   #index tr { cursor: pointer; }
   #index tr:hover td { background: #f2f2f2; }
   body[data-view="index"] #index { display: table; }
-  /* resources: digital things, read live from a public Are.na channel, as a list (source | title); the hovered one's
-     description shows in a block that stays at the top, its picture in the right half; click opens it inside the site */
-  #res { display: none; box-sizing: border-box; padding: 0 40px 130px; font-size: 13px; line-height: 1.35; }
-  #resinfo { position: sticky; top: 0; z-index: 1; box-sizing: border-box; min-height: 260px; padding: 100px 0 28px; background: #fff; font-size: 16px; line-height: 1.35; }
-  #resinfo small { display: block; margin-bottom: 6px; font-size: 13px; color: #999; }
+  /* resources: digital things, read live from a public Are.na channel, as a list (source | title);
+     the hovered one's picture shows in the right half; click opens it inside the site */
+  #res { display: none; box-sizing: border-box; padding: 100px 40px 130px; font-size: 13px; line-height: 1.35; }
   #reslist a { display: grid; grid-template-columns: 10em 1fr; column-gap: 20px; color: inherit; text-decoration: none; transition: color .2s; }
   #reslist a span:first-child { color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #reslist a:hover, #reslist a:hover span:first-child { color: #000; }
   #reslist:hover a:not(:hover) span:last-child { color: #999; }  /* hovering one row greys the other titles */
-  @media (max-width: 600px) { #res { padding: 0 20px 110px; } #resinfo { min-height: 0; padding: 80px 0 16px; } #reslist a { grid-template-columns: 7em 1fr; column-gap: 12px; } }
+  @media (max-width: 600px) { #res { padding: 80px 20px 110px; } #reslist a { grid-template-columns: 7em 1fr; column-gap: 12px; } }
   #peek { position: fixed; z-index: 3; right: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; opacity: 0; transition: opacity .2s; }  /* one fixed spot, bottom-right, in its own margin */
   #peek.on { opacity: 1; }
   /* wide screens: two halves, the running text on the left, the preview large and centred in the right half */
@@ -150,7 +148,7 @@
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
 <table id="index"></table>
-<div id="res"><div id="resinfo"></div><div id="reslist"></div></div>
+<div id="res"><div id="reslist"></div></div>
 <img id="peek" alt="">
 <nav class="bar" id="resbar"><span id="restype"></span><span id="ressrc"></span><a id="visit" target="_blank" rel="noopener">Visit</a></nav>
 <div id="viewer"></div>
@@ -326,26 +324,22 @@ async function fetchResources() {
       const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
       const type = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
       let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
-      resBlocks[b.id] = { b, url, type, host, title: esc(b.title || b.generated_title || 'Untitled'), desc: esc(b.description || '') };
+      resBlocks[b.id] = { b, url, type, host, title: esc(b.title || b.generated_title || 'Untitled') };
       return `<a href="#res/${b.id}" data-id="${b.id}" data-img="${esc(b.image?.display?.url || '')}"><span>${esc(host)}</span><span>${resBlocks[b.id].title}</span></a>`;
     }).join('');
-    resIntro = `<small>Resources</small>${list.length} digital things: sites, papers, files and images, collected on Are.na.`;
-    document.getElementById('resinfo').innerHTML = resIntro;
-  } catch { resLoaded = null; document.getElementById('resinfo').textContent = 'Could not load the resources. Try again later.'; }
+  } catch { resLoaded = null; document.getElementById('reslist').textContent = 'Could not load the resources. Try again later.'; }
 }
-// hover a row: its description in the block on top, its picture in the right half (mouse only; on touch a tap opens it)
-let resIntro = '';
-const peek = document.getElementById('peek'), resEl = document.getElementById('reslist'), resInfo = document.getElementById('resinfo');
+// hover a row: its picture in the right half (mouse only; on touch a tap opens it)
+const peek = document.getElementById('peek'), resEl = document.getElementById('reslist');
 resEl.addEventListener('mouseover', e => {
   const a = e.target.closest('a'), r = a && resBlocks[a.dataset.id]; if (!r) return;
-  resInfo.innerHTML = `<small>${esc(r.type)} · ${esc(r.host)}</small>${r.desc || r.title}`;
   // swap the picture only once it has loaded, so the previous one never flashes
   const src = a.dataset.img; if (!src || peek.dataset.want === src) return;
   peek.dataset.want = src; const img = new Image();
   img.onload = () => { if (peek.dataset.want === src) { peek.src = src; peek.classList.add('on'); } };
   img.src = src;
 });
-resEl.addEventListener('mouseleave', () => { peek.classList.remove('on'); peek.dataset.want = ''; resInfo.innerHTML = resIntro; });
+resEl.addEventListener('mouseleave', () => { peek.classList.remove('on'); peek.dataset.want = ''; });
 
 // one resource inside the site: Are.na's picture (or the text), its type and source, and Visit to go to it
 function showRes(id) {
