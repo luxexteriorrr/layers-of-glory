@@ -174,7 +174,7 @@
 <table id="index"></table>
 <div id="res"><div id="reslist"></div></div>
 <img id="peek" alt="">
-<nav class="bar" id="resbar"><span id="restype"></span><span id="ressrc"></span><a id="visit" target="_blank" rel="noopener">Visit</a></nav>
+<nav class="bar" id="resbar"><a id="visit" target="_blank" rel="noopener"></a></nav>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
@@ -417,13 +417,13 @@ function showRes(id) {
     : src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
   if (pdf) renderPdf(viewer.querySelector('.rpdf'), b.attachment.url);
   document.getElementById('itemtitle').innerHTML = title;
-  document.getElementById('restype').textContent = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
-  let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
-  document.getElementById('ressrc').textContent = host;
-  document.getElementById('visit').href = url;
-  // uploaded straight to Are.na (no source, not a file): nowhere else to go, so no source and no Visit
-  const own = !b.source?.url && !b.attachment;
-  document.getElementById('ressrc').hidden = document.getElementById('visit').hidden = own;
+  // the bottom bar is one action: Visit <site> for a link, Open PDF / Open <file> for a file;
+  // uploaded straight to Are.na (no source, not a file) has nowhere to go, so no bar
+  let host = ''; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
+  const visit = document.getElementById('visit');
+  visit.href = url;
+  visit.textContent = b.attachment ? `Open ${pdf ? 'PDF' : (b.attachment.extension || 'file').toUpperCase()} ↗` : host ? `Visit ${host} ↗` : '';
+  document.getElementById('resbar').hidden = !visit.textContent;
 }
 
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
