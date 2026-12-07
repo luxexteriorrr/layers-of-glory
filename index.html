@@ -283,8 +283,9 @@ items.forEach(it => {
 });
 
 function size() {
-  const big = innerWidth > 600;  // desktop shelf a little larger; the tallest spine still clears the top bar
-  const mm = Math.min(innerHeight * (big ? 0.64 : 0.55) / 330, big ? 2.8 : 2.2);  // px per mm, one scale for everything (true relative size)
+  const big = innerWidth > 600;
+  const tallest = Math.max(...items.map(it => it.h));
+  const mm = big ? (innerHeight - 136) / tallest : Math.min(innerHeight * 0.55 / 330, 2.2);  // desktop: tallest spine fills the height, 16px clear of the top and bottom bars (52 + 16 each side); one scale for everything (true relative size)
   let x = 0;
   for (const it of items) {
     if (it.el.hidden) continue;
@@ -302,7 +303,7 @@ function size() {
   }
   // scroll length = shelf length, so the screen centre travels from the first spine to the last
   track.style.width = (x + innerWidth) + 'px';
-  stage.style.setProperty('--shelf', (innerHeight - Math.max(...items.map(it => it.h)) * mm) / 2 + 'px');
+  stage.style.setProperty('--shelf', (innerHeight - tallest * mm) / 2 + 'px');
   render();
 }
 
