@@ -72,7 +72,8 @@
   #itemtop { top: 16px; }
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
-  body[data-view="item"] #viewer { display: flex; }
+  body[data-view="item"] #viewer { display: grid; place-items: center; }
+  #viewer > .img { grid-area: 1 / 1; }  /* old and new image share one cell, so they can crossfade */
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
@@ -84,9 +85,9 @@
   .cell .cover:hover { transform: translateY(-6px); }
   #index td { transition: background .2s; }
   @keyframes fade { from { opacity: 0; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
   #scroller, #grid, #index, #info { animation: fade .4s ease-out; }
-  #viewer .img { animation: rise .45s cubic-bezier(.2, .7, .2, 1); }
+  #viewer .img { animation: fade .35s ease-out; }
+  #viewer .img.out { opacity: 0; transition: opacity .35s ease-out; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -220,7 +221,9 @@ const pages = it => [
 function showItem() {
   const it = current, all = pages(it), pg = all[page];
   const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
-  viewer.innerHTML = `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg}">${pg.text}</div>`;
+  // crossfade: the old image fades out under the new one, then goes
+  for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
+  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = it.title;
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
