@@ -105,6 +105,8 @@
   #about p { margin: 0 0 1em; }
   #about a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   @media (max-width: 600px) { #about { padding: 80px 20px 110px; } }
+  /* desktop: full width, the text sits at the bottom of the screen */
+  @media (min-width: 601px) { body[data-view="about"] #about { display: flex; flex-direction: column; justify-content: flex-end; max-width: none; min-height: 100vh; padding: 100px 40px 28px; } #about p:last-child { margin-bottom: 0; } }
   body[data-view="about"] #about { display: block; animation: fade .4s ease-out; }
   body[data-view="about"] #scroller, body[data-view="about"] #bottom { display: none; }
   body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
@@ -187,10 +189,10 @@
 <div id="grid"></div>
 <table id="index"></table>
 <div id="about">
-  <p>Layers of Glory is a shelf of printed matter collected by Kirill Konstantinov: books, magazines, ephemera and type specimens, mostly about design and typography, picked up over years of study and work.</p>
+  <p>Layers of Glory is an ongoing project sharing a collection of printed matter and resources: books, magazines, ephemera and type specimens, gathered over years of study and work.</p>
   <p>Anything on the shelf can be asked about. Request a scan of a few pages or a whole item, or borrow it for a small fee, from the buttons on each item’s page.</p>
   <p>Resources is the digital side: links, papers and files gathered alongside the shelf, kept on Are.na.</p>
-  <p>Kirill Konstantinov is a graphic designer based in London. <a href="https://kirillkonstantinov.com" target="_blank" rel="noopener">kirillkonstantinov.com</a></p>
+  <p>Made by Kirill Konstantinov, a graphic designer based in London. <a href="https://kirillkonstantinov.com" target="_blank" rel="noopener">kirillkonstantinov.com</a></p>
 </div>
 <div id="res"><div id="reslist"></div></div>
 <img id="peek" alt="">
