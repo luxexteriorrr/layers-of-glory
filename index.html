@@ -159,6 +159,15 @@ items.forEach(it => {
   it.year = 1960 + (+it.n * 7) % 60;  // shortcut: placeholder year
   it.author = `Author ${it.n}`;       // shortcut: placeholder author
   it.size = `${Math.round(it.h)} × ${Math.round(it.w)} mm`;
+  // shortcut: placeholder catalogue fields, picked from the item number until the real catalogue exists
+  const n = +it.n, pick = list => list[n % list.length];
+  it.designer = `Designer ${it.n}`;
+  it.publisher = `Publisher ${it.n}, ${pick(['London', 'Amsterdam', 'Zurich', 'New York', 'Berlin'])}`;
+  it.pages = { Book: 96 + (n * 37) % 300, Magazine: 48 + (n * 13) % 112, Ephemera: 1 + n % 4, Specimen: 8 + (n * 7) % 56 }[it.kind];
+  it.printing = pick(['Offset', 'Risograph', 'Screen print', 'Letterpress', 'Digital']);
+  it.binding = pick({ Book: ['Perfect bound', 'Sewn hardback', 'Swiss bound'], Magazine: ['Saddle stitched', 'Perfect bound'],
+    Ephemera: ['Loose sheet', 'Folded'], Specimen: ['Saddle stitched', 'Loose sheets', 'Stapled'] }[it.kind]);
+  it.availability = pick(['Borrowable', 'Scan only', 'On loan']);
   // grid cell: the same cover, flat, with name / author / type · year · size underneath
   it.cell = document.createElement('div'); it.cell.className = 'cell';
   it.cell.innerHTML = `<div class="cover">${it.title}<br>${it.kind}</div><p><span>${it.title}</span><br>${it.author}<br>${it.kind} · ${it.year} · ${it.size}</p>`;
@@ -166,7 +175,7 @@ items.forEach(it => {
   document.getElementById('grid').appendChild(it.cell);
   const row = document.getElementById('index').insertRow();
   it.row = row;
-  row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.author}</td><td>${it.kind}</td><td>${it.year}</td><td>${it.size}</td>`;
+  row.innerHTML = `<td>${it.n}</td><td>${it.title}</td><td>${it.author}</td><td>${it.kind}</td><td>${it.year}</td><td>${it.size}</td><td>${it.availability}</td>`;
   it.el.onclick = it.cell.firstChild.onclick = row.onclick = () => { location.hash = 'item/' + it.n; };
 });
 
@@ -234,8 +243,9 @@ function showItem() {
   document.getElementById('borrow').href = subj('borrow');
   // shortcut: placeholder metadata until the real catalogue exists
   document.getElementById('info').innerHTML = [
-    ['Title', it.title], ['Author', it.author], ['Type', it.kind], ['Year', it.year], ['Publisher', '—'], ['Design', '—'],
-    ['Size', `${Math.round(it.h)} × ${Math.round(it.w)} × ${it.t.toFixed(1)} mm`],
+    ['Title', it.title], ['Author', it.author], ['Designer', it.designer], ['Publisher', it.publisher],
+    ['Type', it.kind], ['Year', it.year], ['Size', `${Math.round(it.h)} × ${Math.round(it.w)} × ${it.t.toFixed(1)} mm`],
+    ['Pages', it.pages], ['Printing', it.printing], ['Binding', it.binding], ['Availability', it.availability],
     ['Note', 'Why it is in the collection, in a few lines.'],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   slide();
