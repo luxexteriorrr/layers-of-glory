@@ -492,10 +492,12 @@ size();
 <script src="https://unpkg.com/lenis@1/dist/lenis.min.js"></script>
 <script>
 if (window.Lenis) {
+  // trial: ?smooth in the address also smooths touch scrolling (phones); without it phones scroll natively
+  const syncTouch = new URLSearchParams(location.search).has('smooth');
   // page scroll (Grid, Index); leaves the shelf to its own instance
-  new Lenis({ autoRaf: true, prevent: node => node instanceof Element && !!node.closest('#scroller, .rpdf') });
+  new Lenis({ autoRaf: true, syncTouch, prevent: node => node instanceof Element && !!node.closest('#scroller, .rpdf') });
   // shelf: sideways, and a vertical wheel scrolls it sideways too
-  new Lenis({ autoRaf: true, wrapper: scroller, content: track, orientation: 'horizontal', gestureOrientation: 'both' });
+  new Lenis({ autoRaf: true, syncTouch, wrapper: scroller, content: track, orientation: 'horizontal', gestureOrientation: 'both' });
 } else {
   // fallback if the CDN fails: vertical wheel scrolls the shelf sideways
   scroller.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
