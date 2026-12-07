@@ -174,7 +174,7 @@
 <table id="index"></table>
 <div id="res"><div id="reslist"></div></div>
 <img id="peek" alt="">
-<nav class="bar" id="resbar"><a id="visit" target="_blank" rel="noopener"></a></nav>
+<nav class="bar" id="resbar" hidden><a id="visit" target="_blank" rel="noopener"></a></nav>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
@@ -316,7 +316,11 @@ function setView() {
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
   if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'grid'].includes(v)) arrive(v);
   if (v === 'resources') loadResources();
-  if (rm) loadResources().then(() => showRes(rm[1]));
+  // a resource opened straight from its link (reload, shared link): fetch just that block, don't wait for the whole channel
+  if (rm) {
+    if (resBlocks[rm[1]]) showRes(rm[1]);
+    else fetch(`https://api.are.na/v2/blocks/${rm[1]}`).then(r => r.json()).then(b => { addRes(b); showRes(rm[1]); }).catch(() => loadResources().then(() => showRes(rm[1])));
+  }
   document.getElementById('peek').classList.remove('on');
   // phone: a resource goes Back to the list (books keep Close)
   document.getElementById('close').textContent = v === 'resitem' && matchMedia('(max-width: 600px)').matches ? 'Back' : 'Close';
@@ -335,6 +339,13 @@ function setView() {
 const ARENA = 'mres-thesis-typedesign';  // shortcut: the MRes thesis channel for now; swap for the real resources channel
 const esc = t => new DOMParser().parseFromString(String(t), 'text/html').body.textContent.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 let resLoaded = null; const resBlocks = {};
+// one Are.na block -> what the list and the resource page need
+function addRes(b) {
+  const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
+  const type = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
+  let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
+  return resBlocks[b.id] = { b, url, type, host, title: esc(b.title || b.generated_title || 'Untitled') };
+}
 function loadResources() { return resLoaded ??= fetchResources(); }
 async function fetchResources() {
   try {
@@ -347,10 +358,7 @@ async function fetchResources() {
     }
     const list = blocks.filter(b => b.class !== 'Channel');
     document.getElementById('reslist').innerHTML = list.map(b => {
-      const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
-      const type = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
-      let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
-      resBlocks[b.id] = { b, url, type, host, title: esc(b.title || b.generated_title || 'Untitled') };
+      const { host } = addRes(b);
       return `<a href="#res/${b.id}" data-id="${b.id}" data-img="${esc(b.image?.display?.url || '')}">${b.image ? `<img src="${esc(b.image.thumb.url)}" alt="" loading="lazy">` : ''}<span>${esc(host)}</span><span>${resBlocks[b.id].title}</span></a>`;
     }).join('');
   } catch { resLoaded = null; document.getElementById('reslist').textContent = 'Could not load the resources. Try again later.'; }
