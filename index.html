@@ -287,6 +287,7 @@ drawFilters();
 const real = [
   { h: 227.8, t: 24.1, w: 336.0, cover: true, meta: { title: 'Schriften Lettering Écritures', author: 'Walter Käch', designer: 'Dinamo', publisher: 'Dinamo Editions, Museum für Gestaltung Zürich' } },
   { h: 261.5, t: 14.3, w: 209.9, cover: true, meta: { title: 'Letter Perfect: The Art of Modernist Typography 1896–1953', publisher: 'The Minneapolis Institute of Arts, Pomegranate' } },
+  { h: 245.2, t: 18.4, w: 174.9, cover: true, meta: { title: 'Русский типографский шрифт', author: 'А. Г. Шицгал' } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: 'Book', h: r.h, t: r.t, meta: r.meta, spine: `scans/${n}-spine.jpg`, spineFlat: `scans/${n}-spine-flat.jpg` },
