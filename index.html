@@ -248,7 +248,7 @@ const items = Array.from({ length: 40 }, (_, i) => {
   return { kind, title: `${kind} ${String(i + 1).padStart(2, '0')}`, h: range(h), t: range(t), w: range(w), bg, fg: dark ? '#f2f0ea' : '#111' };
 });
 
-const GAP = 2;                          // px between spines
+const GAP = 8;                          // px between spines (2 felt cramped, 7 Dec)
 const stage = document.getElementById('stage'), track = document.getElementById('track'), scroller = document.getElementById('scroller');
 // type filter in the bottom bar; applies to Shelf, Grid and Index
 let filter = 'All';
