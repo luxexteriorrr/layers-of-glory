@@ -522,7 +522,7 @@ function showRes(id) {
 const viewer = document.getElementById('viewer');
 const pages = it => [
   { w: it.w, h: it.h, cls: '', text: `${it.title}<br>${it.kind}` },
-  { w: Math.max(it.t, 1.5), h: it.h, cls: '', text: '' },
+  { w: Math.max(it.t, 1.5), h: it.h, cls: '', text: '', img: it.spine },
   ...[1, 2, 3].map(() => ({ w: it.w * 2, h: it.h, cls: 'spread', text: '' })),
 ];
 function showItem() {
@@ -530,7 +530,7 @@ function showItem() {
   const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
   // crossfade: the old image fades out under the new one, then goes
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
-  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg}">${pg.text}</div>`);
+  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:url(${pg.img}) center / 100% 100%` : ''}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = it.title;
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
