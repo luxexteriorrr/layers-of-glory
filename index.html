@@ -31,12 +31,11 @@
   /* bottom: how you look at the printed matter = view pill + filter pill, side by side (stacked on phones) */
   #bottom { position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
   #bottom .bar { position: relative; left: auto; transform: none; }
-  /* phone: one row; the filter pill shows only the active filter, tapping it opens the list upwards */
+  /* phone: one pill that swaps: Shelf Stack Grid Filter <-> the filters; choosing one swaps back */
+  #fbtn { display: none; }
   @media (max-width: 600px) {
-    #bottom { gap: 6px; }
-    #filtbar:not(.open) #filters > :not(.on) { display: none; }
-    #filtbar.open { position: absolute; bottom: 0; flex-direction: column; overflow: visible; }
-    #filtbar.open button { text-align: left; }
+    #fbtn { display: block; }
+    #bottom:not(.fmode) #filtbar, #bottom.fmode #views { display: none; }
   }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* iPhone: no auto-enlarged lines */
@@ -205,7 +204,7 @@
 <body>
 <nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button data-view="resources">Resources</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
-<div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
+<div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
 <div id="stack"></div>
@@ -264,21 +263,17 @@ function drawFilters() {
   filtersEl.innerHTML = ['All', ...kinds.map(k => k[0])].map(k => `<button class="${k === filter ? 'on' : ''}" data-k="${k}">${k}<sup>${k === 'All' ? items.length : items.filter(it => it.kind === k).length}</sup></button>`).join('');
   slide();
 }
-// phone: open/close the collapsed filter list; the open list leaves its closed width as room, so the view pill doesn't move
-const filtbar = document.getElementById('filtbar'), bottomEl = document.getElementById('bottom');
-function openFilters(open) {
-  filtbar.style.left = open ? filtbar.offsetLeft + 'px' : '';  // the list grows right from where the closed pill sat, never over Grid
-  bottomEl.style.paddingRight = open ? filtbar.offsetWidth + 6 + 'px' : '';
-  filtbar.classList.toggle('open', open); slide();
-}
-document.addEventListener('click', e => { if (filtbar.classList.contains('open') && !filtbar.contains(e.target)) openFilters(false); });
+// phone: Filter swaps the pill to the filters; choosing one (or tapping elsewhere) swaps back
+const bottomEl = document.getElementById('bottom'), fbtn = document.getElementById('fbtn');
+function filterMode(on) { bottomEl.classList.toggle('fmode', on); slide(); }
+fbtn.onclick = e => { e.stopPropagation(); filterMode(true); };
+document.addEventListener('click', e => { if (bottomEl.classList.contains('fmode') && !bottomEl.contains(e.target)) filterMode(false); });
 filtersEl.onclick = e => {
   const k = e.target.closest('[data-k]')?.dataset.k;
-  const phone = matchMedia('(max-width: 600px)').matches;
-  if (phone && !filtbar.classList.contains('open')) return openFilters(true);
-  if (phone) openFilters(false);
+  if (bottomEl.classList.contains('fmode')) filterMode(false);
   if (!k || k === filter) return;
   filter = k; drawFilters();
+  fbtn.textContent = k === 'All' ? 'Filter' : k;
   // dim, don't remove: nothing moves, books that don't match fade to a pale ghost
   for (const it of items) for (const el of [it.el, it.cell, it.row, it.slab]) el.classList.toggle('dim', filter !== 'All' && it.kind !== filter);
 };
