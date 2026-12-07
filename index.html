@@ -41,6 +41,7 @@
   }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* iPhone: no auto-enlarged lines */
+  html, body { overscroll-behavior: none; }  /* no bounce or pull-to-refresh: the bounce dragged the fixed bars with it (8 Dec) */
   * { -webkit-tap-highlight-color: transparent; }  /* no grey iOS flash on tap */
   /* Lenis (smooth scroll, as on the LOTV trial theme) */
   html.lenis, html.lenis body { height: auto; }
