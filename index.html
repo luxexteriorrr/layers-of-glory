@@ -311,7 +311,7 @@ const real = [
   { h: 190.9, t: 12, w: 125.7, cover: true, spine: false, bg: '#111111', meta: { title: 'Second Book of Alphabets', publisher: 'Studio' } },
   { h: 225.7, t: 4, w: 140.2, cover: true, spine: false, bg: '#e13f19', meta: { title: 'Гражданский шрифт и кириллический Киш', author: 'Владимир Ефимов', publisher: 'Шрифт', year: 2021, pages: 48 } },
   { kind: 'Specimen', h: 295.9, t: 2, w: 209.1, cover: true, spine: false, bg: '#1e7ca6', meta: { title: 'Concorde Nova (Berthold exklusiv, Probe 017)', publisher: 'H. Berthold AG' } },
-  { h: 254.3, t: 20.2, w: 263.3, cover: true, meta: { title: 'Type Sign Symbol', author: 'Adrian Frutiger', publisher: 'ABC Verlag, Zürich', year: 1980, pages: 151 } },
+  { h: 254.3, t: 17.3, w: 263.3, cover: true, meta: { title: 'Type Sign Symbol', author: 'Adrian Frutiger', publisher: 'ABC Verlag, Zürich', year: 1980, pages: 151 } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
