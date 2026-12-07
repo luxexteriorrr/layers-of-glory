@@ -128,10 +128,16 @@
   #itemtop { top: 16px; }
   /* desktop: Information shows only while the top bar is hovered (or while it is open) */
   @media (hover: hover) {
-    /* only a fade: its space stays in the bar, so the bar never changes width (animating the width made the centred bar
-       and its text shimmer, and the moving edge flickered the hover) */
+    /* the bar narrows and widens without layout: its real width never changes; closed, its edges are clipped by half of
+       Information's width each side and the title and Close slide in by the same amount. Only clip-path, transform and
+       opacity animate, so the centred bar and its text don't shimmer (animating the real width did). --iw is set in JS. */
+    #itemtop { clip-path: inset(0 0 0 0); transition: clip-path .4s cubic-bezier(.2, .7, .2, 1); }
+    #itemtitle, #close { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
     #infobtn { transition: opacity .25s ease; }
-    #itemtop:not(:hover) #infobtn:not(.on) { opacity: 0; }
+    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) { clip-path: inset(0 calc(var(--iw, 0px) / 2) 0 calc(var(--iw, 0px) / 2)); }
+    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) #itemtitle { transform: translateX(calc(var(--iw, 0px) / 2)); }
+    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) #close { transform: translateX(calc(var(--iw, 0px) / -2)); }
+    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) #infobtn { opacity: 0; pointer-events: none; }
   }
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #itembar { bottom: 16px; }
@@ -205,7 +211,10 @@ const stage = document.getElementById('stage'), track = document.getElementById(
 let filter = 'All';
 const filtersEl = document.getElementById('filters');
 // move each bar's chip onto its active item; first placement (or a bar that was hidden) jumps, later ones slide
+// width of Information, rounded to an even number so half of it is a whole pixel (crisp text when the bar is closed)
+function measureInfo() { const b = document.getElementById('infobtn'); if (b.offsetWidth) document.getElementById('itemtop').style.setProperty('--iw', 2 * Math.round(b.offsetWidth / 2) + 'px'); }
 function slide() {
+  measureInfo();
   for (const bar of document.querySelectorAll('.bar')) {
     const ind = bar.querySelector('.ind'), on = bar.querySelector('.on');
     if (!ind || !on || !on.offsetWidth) continue;
