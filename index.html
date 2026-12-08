@@ -341,6 +341,7 @@ real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
     r.spine !== false && { spine: `scans/web/${n}-spine.webp`, spineFlat: `scans/web/${n}-spine-flat.webp` }, r.bg && { bg: r.bg, fg: r.fg || '#fff' },
     r.w && { w: r.w }, r.cover && { cover: `scans/web/${n}-cover.webp` }); });
+drawFilters();  // counts again, now that the real list may be longer than the placeholders
 // a scan as a background, with its 48px copy painted underneath: shows instantly (soft, enlarged), the sharp one covers it once loaded
 const scan = src => `url(${src}) center / 100% 100%, url(${src.replace(/\/(web|grid)\//, '/tiny/')}) center / 100% 100%`;
 
