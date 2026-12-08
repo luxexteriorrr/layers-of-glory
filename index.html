@@ -327,6 +327,10 @@ const real = [
   { h: 270.8, t: 8.0, w: 224.5, cover: true, meta: { title: 'Political Symbols', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
   { kind: 'Magazine', h: 287.9, t: 3, w: 218.2, cover: true, spine: false, bg: '#fbf1d4', fg: '#111', meta: { title: 'Техническая эстетика 6/1975', publisher: 'ВНИИТЭ', year: 1975 } },
   { kind: 'Magazine', h: 289.9, t: 3, w: 217.8, cover: true, spine: false, bg: '#f4e3c5', fg: '#111', meta: { title: 'Техническая эстетика 9/1979', publisher: 'ВНИИТЭ', year: 1979 } },
+  { kind: 'Magazine', h: 289.6, t: 3, w: 219.9, cover: true, spine: false, bg: '#fbf4db', fg: '#111', meta: { title: 'Техническая эстетика 6/1980', publisher: 'ВНИИТЭ', year: 1980 } },
+  { kind: 'Magazine', h: 288.0, t: 3, w: 216.5, cover: true, spine: false, bg: '#89999c', fg: '#111', meta: { title: 'Техническая эстетика 3/1977', publisher: 'ВНИИТЭ', year: 1977 } },
+  { kind: 'Magazine', h: 289.2, t: 3, w: 218.5, cover: true, spine: false, bg: '#dcd1b8', fg: '#111', meta: { title: 'Техническая эстетика 2/1977', publisher: 'ВНИИТЭ', year: 1977 } },
+  { kind: 'Magazine', h: 289.2, t: 3, w: 217.7, cover: true, spine: false, bg: '#ba6e3e', meta: { title: 'Техническая эстетика 11/1977', publisher: 'ВНИИТЭ', year: 1977 } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
