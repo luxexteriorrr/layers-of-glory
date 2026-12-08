@@ -313,7 +313,10 @@ const real = [
   { kind: 'Specimen', h: 295.9, t: 2, w: 209.1, cover: true, spine: false, bg: '#1e7ca6', meta: { title: 'Concorde Nova (Berthold exklusiv, Probe 017)', publisher: 'H. Berthold AG', year: 1983 } },
   { h: 254.3, t: 17.3, w: 263.3, cover: true, meta: { title: 'Type Sign Symbol', author: 'Adrian Frutiger', publisher: 'ABC Verlag, Zürich', year: 1980, pages: 151 } },
   { h: 248.1, t: 12.2, w: 181.7, cover: true, meta: { title: 'Designing Programmes', author: 'Karl Gerstner', publisher: 'Arthur Niggli, Teufen', year: 1964 } },
-  { kind: 'Ephemera', h: 295.5, t: 2, w: 208.5, cover: true, spine: false, bg: '#f9c5db', fg: '#111', meta: { title: 'Finding Melody: Part 1', author: 'Charlie Osborne', year: 2024 } },
+  { kind: 'Ephemera', h: 295.5, t: 10.2, w: 208.5, cover: true, meta: { title: 'Finding Melody: Part 1', author: 'Charlie Osborne', year: 2024 } },
+  { h: 227.5, t: 9.6, w: 152.3, cover: true, meta: { title: 'Typographia polyglotta: A comparative study in multilingual typesetting', author: 'George Sadek, Maxim Zhukov', publisher: 'ATypI / The Cooper Union' } },
+  { h: 215.9, t: 20.0, w: 163.8, cover: true, meta: { title: 'Шрифт в наглядной агитации', author: 'С. И. Смирнов' } },
+  { h: 303.4, t: 29.9, w: 239.4, cover: true, meta: { title: 'Review of Seven Chapters of Constructive Pictures, Etc.', author: 'Karl Gerstner; edited by Eugen Gomringer', publisher: 'Hatje Cantz' } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
