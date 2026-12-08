@@ -325,6 +325,8 @@ const real = [
   { h: 271.0, t: 8.6, w: 225.1, cover: true, meta: { title: 'Religious Symbols', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
   { h: 271.3, t: 8.6, w: 225.0, cover: true, meta: { title: 'London Garden Birds', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
   { h: 270.8, t: 8.0, w: 224.5, cover: true, meta: { title: 'Political Symbols', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
+  { kind: 'Magazine', h: 287.9, t: 3, w: 218.2, cover: true, spine: false, bg: '#fbf1d4', fg: '#111', meta: { title: 'Техническая эстетика 6/1975', publisher: 'ВНИИТЭ', year: 1975 } },
+  { kind: 'Magazine', h: 289.9, t: 3, w: 217.8, cover: true, spine: false, bg: '#f4e3c5', fg: '#111', meta: { title: 'Техническая эстетика 9/1979', publisher: 'ВНИИТЭ', year: 1979 } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
