@@ -322,6 +322,9 @@ const real = [
   { h: 283.8, t: 17.4, w: 241.0, cover: true, meta: { title: 'DSOS1: The User\'s Manual', author: 'Designershock', publisher: 'Die Gestalten Verlag, Berlin', year: 2001 } },
   { h: 271.2, t: 8.7, w: 224.3, cover: true, meta: { title: 'Numbers', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
   { h: 273.5, t: 9.1, w: 224.8, cover: true, meta: { title: 'Sexual Predators', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
+  { h: 271.0, t: 8.6, w: 225.1, cover: true, meta: { title: 'Religious Symbols', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
+  { h: 271.3, t: 8.6, w: 225.0, cover: true, meta: { title: 'London Garden Birds', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
+  { h: 270.8, t: 8.0, w: 224.6, cover: true, meta: { title: 'Political Symbols', author: 'Jonathan Ellery', publisher: 'Browns Editions, London', year: 2014, pages: 40, edition: 'From the five-book box set Religious Symbols / London Garden Birds / Numbers / Sexual Predators / Political Symbols, signed edition of 150' } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
