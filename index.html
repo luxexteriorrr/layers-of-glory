@@ -317,6 +317,9 @@ const real = [
   { h: 227.5, t: 9.6, w: 152.3, cover: true, meta: { title: 'Typographia polyglotta: A comparative study in multilingual typesetting', author: 'George Sadek, Maxim Zhukov', publisher: 'ATypI / The Cooper Union' } },
   { h: 215.9, t: 20.0, w: 163.8, cover: true, meta: { title: 'Шрифт в наглядной агитации', author: 'С. И. Смирнов' } },
   { h: 303.4, t: 29.9, w: 239.4, cover: true, meta: { title: 'Review of Seven Chapters of Constructive Pictures, Etc.', author: 'Karl Gerstner; edited by Eugen Gomringer', publisher: 'Hatje Cantz' } },
+  { h: 198.5, t: 20.9, w: 157.1, cover: true, meta: { title: 'DISKO', author: 'Andrew Miksys', publisher: 'Arök' } },
+  { h: 279.2, t: 17.3, w: 216.7, cover: true, meta: { title: 'Painful but Fabulous: The Lives & Art of Genesis P-Orridge', author: 'Genesis P-Orridge; foreword by Douglas Rushkoff', publisher: 'Soft Skull Shortwave, New York' } },
+  { h: 283.8, t: 20.1, w: 241.0, cover: true, meta: { title: 'DSOS1: The User\'s Manual', author: 'Designershock', publisher: 'Die Gestalten Verlag, Berlin', year: 2001 } },
 ];
 real.forEach((r, i) => { const n = String(i + 1).padStart(2, '0');
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
