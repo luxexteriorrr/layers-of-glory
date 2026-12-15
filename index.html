@@ -184,6 +184,13 @@
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   body[data-view="item"][data-info] #info { display: block; }
+  /* Information open: the scan keeps clear of the list (20 + 260 wide + 20 gap = 300px). The side columns share the free space, so it stays
+     centred while there is room; otherwise the left one holds at 300px and the scan sits beside the list, shrinking to fit.
+     Its height then follows its width through the aspect-ratio set in showItem(). */
+  @media (min-width: 601px) {
+    body[data-view="item"][data-info] #viewer { grid-template-columns: minmax(300px, 1fr) auto minmax(20px, 1fr); }
+    body[data-view="item"][data-info] #viewer > .img { grid-area: 1 / 2; max-width: calc(100vw - 320px); height: auto !important; }
+  }
   /* phone: Information replaces the scan; one row per detail, label left, value right, no rules */
   @media (max-width: 600px) {
     body[data-view="item"][data-info] #info { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-content: start;
@@ -598,7 +605,7 @@ function showItem() {
   const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
   // crossfade: the old image fades out under the new one, then goes
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
-  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
+  viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;aspect-ratio:${pg.w}/${pg.h};background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = it.title;
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
