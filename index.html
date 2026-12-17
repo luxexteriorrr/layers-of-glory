@@ -80,7 +80,7 @@
   body[data-view="stack"] #scroller { display: none; }
   .slab { box-sizing: border-box; max-width: 100%; overflow: hidden; cursor: pointer; display: flex; align-items: center; padding: 0 8px;
           white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity .5s ease; }
-  body[data-view="grid"] #scroller, body[data-view="index"] #scroller, body[data-view="resources"] #scroller { display: none; }
+  body[data-view="grid"] #scroller, body[data-view="index"] #scroller { display: none; }
   /* index view: plain text list */
   #index { display: none; width: 100%; border-collapse: collapse; margin: 100px 0; text-transform: uppercase; letter-spacing: 0.08em; }
   /* index columns: fixed shares of the width, 40px margins like the grid; long text is cut with an ellipsis */
@@ -98,33 +98,6 @@
   #index tr { cursor: pointer; }
   @media (hover: hover) { #index tr:hover td { background: #f2f2f2; } }
   body[data-view="index"] #index { display: table; }
-  /* resources: digital things, read live from a public Are.na channel, as a list (source | title);
-     the hovered one's picture shows in the right half; click opens it inside the site */
-  #res { display: none; box-sizing: border-box; padding: 100px 40px 130px; font-size: 13px; line-height: 1.35; }
-  #reslist a { display: grid; grid-template-columns: 10em minmax(0, 1fr); overflow-wrap: anywhere;  /* long file names break instead of widening the page */
-               column-gap: 20px; color: inherit; text-decoration: none; transition: color .2s; }
-  #reslist a img { display: none; }  /* pictures only in the phone grid */
-  #reslist a span:first-of-type { color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (hover: hover) {  /* mouse only: on a phone a tap left the other titles stuck grey */
-    #reslist a:hover, #reslist a:hover span:first-of-type { color: #000; }
-    #reslist:hover a:not(:hover) span:last-of-type { color: #999; }  /* hovering one row greys the other titles */
-  }
-  @media (max-width: 600px) { #res { padding: 80px 20px 110px; } /* phone: an image grid like Grid, two columns, pictures bottom-aligned, title then source underneath */
-    #reslist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; align-items: end; }
-    #reslist a { display: flex; flex-direction: column; font-size: 12px; }
-    #reslist a img { display: block; width: 100%; height: auto; margin-bottom: 8px; order: 0; }
-    #reslist a span:last-of-type { order: 1; min-height: 2.7em; /* always two lines' room: pictures share one bottom line, titles start level */ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    #reslist a span:first-of-type { order: 2; } }
-  #peek { position: fixed; z-index: 3; right: 40px; bottom: 40px; max-width: 240px; max-height: 240px; pointer-events: none; opacity: 0; transition: opacity .2s; }  /* one fixed spot, bottom-right, in its own margin */
-  #peek.on { opacity: 1; }
-  /* wide screens: two halves, the running text on the left, the preview large and centred in the right half */
-  @media (hover: hover) and (min-width: 900px) {
-    #res { padding-right: calc(50% + 20px); }
-    #peek { right: auto; left: 75%; top: 50%; bottom: auto; transform: translate(-50%, -50%);  /* centred in the right half */
-            max-width: calc(50vw - 100px); max-height: calc(100vh - 220px); }
-  }
-  @media (hover: none) { #peek { display: none !important; } }
-  body[data-view="resources"] #res { display: block; animation: fade .4s ease-out; }
   /* about: what the project is, a short text in the list column */
   #about { display: none; box-sizing: border-box; max-width: calc(34em + 80px); padding: 100px 40px 130px; font-size: 15px; line-height: 1.35; }
   #about p { display: inline; margin: 0; }  /* one running text, no paragraph breaks */
@@ -136,20 +109,6 @@
   @media (min-width: 601px) { html body[data-view="about"] #about { padding: 0 40px 16px; }  /* 16px to the bottom edge, the same as the nav to the top */  /* fixed, not flex: flex would break the running text into blocks */ }
   body[data-view="about"] #about { display: block; animation: fade .4s ease-out; }
   body[data-view="about"] #scroller, body[data-view="about"] #bottom { display: none; }
-  body[data-view="resitem"] #res { display: block; }  /* stays under the white layer, so Close returns to the same scroll spot */
-  body[data-view="resources"] #bottom { display: none; }  /* the filters are for the shelf */
-  /* a resource opens inside the site, like a book: picture in the middle, title + Close on top, type, source and Visit below */
-  body[data-view="resitem"] #viewer { display: grid; place-items: center; cursor: default; }
-  body[data-view="resitem"] #itemtop, body[data-view="resitem"] #resbar { display: flex; }
-  body[data-view="resitem"] #top, body[data-view="resitem"] #bottom, body[data-view="resitem"] #infobtn { display: none; }
-  #resbar { display: none; bottom: 16px; }
-  /* PDF: no box; the whole screen scrolls, pages in a centred column, the bars sit on top of them */
-  #viewer .img.rpdf { box-sizing: border-box; width: 100vw; height: 100vh; padding: 80px calc((100vw - min(720px, 86vw)) / 2); overflow-y: auto; scrollbar-width: none; display: block; text-transform: none; letter-spacing: 0; }
-  #viewer .rpdf::-webkit-scrollbar { display: none; }
-  #viewer .rpdf .sheet { position: relative; width: 100%; margin-bottom: 20px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }  /* a sheet on white, like the covers */
-  #viewer .rpdf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #viewer .img.rimg { padding: 0; max-width: 86vw; max-height: calc(100vh - 180px); object-fit: contain; }
-  #viewer .img.rtxt { box-sizing: border-box; width: min(560px, 86vw); max-height: calc(100vh - 180px); overflow: auto; padding: 0; font-size: 17px; line-height: 1.4; text-transform: none; letter-spacing: 0; }
   .item, .cell .cover { cursor: pointer; }
   .bar a { text-decoration: none; }
   /* item view: a white layer over the list (so the shelf keeps its scroll), one image at a time */
@@ -178,7 +137,7 @@
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
-  html:has(> body[data-view="item"]), html:has(> body[data-view="resitem"]) { overflow: hidden; }  /* the list underneath can't scroll while a book or resource is open */
+  html:has(> body[data-view="item"]) { overflow: hidden; }  /* the list underneath can't scroll while a book is open */
   body[data-view="item"] #viewer { display: grid; place-items: center; touch-action: none; }  /* every touch on a book page is ours: no page scroll or bounce under it (that moved the image and the bars) */
   #viewer > .img { grid-area: 1 / 1; }  /* old and new image share one cell, so they can crossfade */
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
@@ -216,7 +175,7 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button><button data-view="resources">Resources</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button></nav>
 <nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
 <div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
@@ -224,14 +183,10 @@
 <div id="stack"></div>
 <table id="index"></table>
 <div id="about">
-  <p>Layers of Glory is an ongoing project sharing a collection of printed matter and resources: books, magazines, ephemera and type specimens, gathered over years of study and work.</p>
+  <p>Layers of Glory is an ongoing project sharing a collection of printed matter: books, magazines, ephemera and type specimens, gathered over years of study and work.</p>
   <p>Anything on the shelf can be asked about. Request a scan of a few pages or a whole item, or borrow it for a small fee, from the buttons on each item’s page.</p>
-  <p>Resources is the digital side: links, papers and files gathered alongside the shelf, kept on Are.na.</p>
   <p>Made by Kirill Konstantinov, a graphic designer based in London. <a href="https://kirillkonstantinov.com" target="_blank" rel="noopener">kirillkonstantinov.com</a></p>
 </div>
-<div id="res"><div id="reslist"></div></div>
-<img id="peek" alt="">
-<nav class="bar" id="resbar" hidden><a id="visit" target="_blank" rel="noopener"></a></nav>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
@@ -456,23 +411,14 @@ function arrive(v) {
   });
 }
 function setView() {
+  if (/^#res(ources$|\/)/.test(location.hash)) return location.replace('https://kirillkonstantinov.com/zerko-thesis/resources.html');  // Resources moved to the thesis (17 Dec); old links follow
   const m = location.hash.match(/^#item\/(\d+)$/);
   current = m && items.find(it => it.n === m[1]);
-  const rm = location.hash.match(/^#res\/(\d+)$/);
-  const v = current ? 'item' : rm ? 'resitem' : ['#grid', '#stack', '#resources', '#about'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
-  if (v === 'about' && document.body.dataset.view !== 'about') aboutFrom = document.body.dataset.view === 'item' || document.body.dataset.view === 'resitem' ? list : document.body.dataset.view;
-  if (v === 'resitem') list = 'resources'; else if (v !== 'item') list = v;
+  const v = current ? 'item' : ['#grid', '#stack', '#about'].includes(location.hash)  /* index hidden for now (7 Dec): add '#index' back and unhide its button */ ? location.hash.slice(1) : 'shelf';
+  if (v === 'about' && document.body.dataset.view !== 'about') aboutFrom = document.body.dataset.view === 'item' ? list : document.body.dataset.view;
+  if (v !== 'item') list = v;
   // books arrive when switching between Shelf and Grid (and on load), not when coming back from an item page
   if (v !== document.body.dataset.view && document.body.dataset.view !== 'item' && ['shelf', 'stack', 'grid'].includes(v)) arrive(v);
-  if (v === 'resources') loadResources();
-  // a resource opened straight from its link (reload, shared link): fetch just that block, don't wait for the whole channel
-  if (rm) {
-    if (resBlocks[rm[1]]) showRes(rm[1]);
-    else fetch(`https://api.are.na/v2/blocks/${rm[1]}`).then(r => r.json()).then(b => { addRes(b); showRes(rm[1]); }).catch(() => loadResources().then(() => showRes(rm[1])));
-  }
-  document.getElementById('peek').classList.remove('on');
-  // phone: a resource goes Back to the list (books keep Close)
-  document.getElementById('close').textContent = v === 'resitem' && matchMedia('(max-width: 600px)').matches ? 'Back' : 'Close';
   const topBar = document.getElementById('top'), w0 = topBar.offsetWidth, shown0 = [...topBar.children].filter(b => b.offsetWidth);
   document.body.dataset.view = v;
   const matter = ['shelf', 'stack', 'grid'].includes(v);
@@ -492,105 +438,6 @@ function setView() {
     topBar.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], ease);
     for (const b of topBar.children) if (b.offsetWidth && !shown0.includes(b) && b.tagName === 'BUTTON') b.animate([{ opacity: 0 }, { opacity: 1 }], ease);
   }
-}
-
-// Resources (titles arrive HTML-encoded from Are.na, so esc decodes first, then escapes): every block of one public Are.na channel (no key needed), loaded once, the first time the page opens
-const ARENA = 'mres-thesis-typedesign';  // shortcut: the MRes thesis channel for now; swap for the real resources channel
-const esc = t => new DOMParser().parseFromString(String(t), 'text/html').body.textContent.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-let resLoaded = null; const resBlocks = {};
-// one Are.na block -> what the list and the resource page need
-function addRes(b) {
-  const url = b.source?.url || b.attachment?.url || `https://www.are.na/block/${b.id}`;
-  const type = b.class === 'Attachment' ? (b.attachment?.extension || 'File').toUpperCase() : b.class;
-  let host = 'Are.na'; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
-  return resBlocks[b.id] = { b, url, type, host, title: esc(b.title || b.generated_title || 'Untitled') };
-}
-function loadResources() { return resLoaded ??= fetchResources(); }
-async function fetchResources() {
-  try {
-    let blocks = [], pageN = 1;
-    for (;;) {
-      const r = await fetch(`https://api.are.na/v2/channels/${ARENA}/contents?per=100&page=${pageN++}&direction=desc`);
-      if (!r.ok) throw r.status;
-      const d = await r.json(); blocks.push(...d.contents);
-      if (d.contents.length < 100) break;  // last page
-    }
-    const list = blocks.filter(b => b.class !== 'Channel');
-    document.getElementById('reslist').innerHTML = list.map(b => {
-      const { host } = addRes(b);
-      return `<a href="#res/${b.id}" data-id="${b.id}" data-img="${esc(b.image?.display?.url || '')}">${b.image ? `<img src="${esc(b.image.thumb.url)}" alt="" loading="lazy">` : ''}<span>${esc(host)}</span><span>${resBlocks[b.id].title}</span></a>`;
-    }).join('');
-  } catch { resLoaded = null; document.getElementById('reslist').textContent = 'Could not load the resources. Try again later.'; }
-}
-// hover a row: its picture in the right half (mouse only; on touch a tap opens it)
-const peek = document.getElementById('peek'), resEl = document.getElementById('reslist');
-resEl.addEventListener('mouseover', e => {
-  const a = e.target.closest('a'), r = a && resBlocks[a.dataset.id]; if (!r) return;
-  // swap the picture only once it has loaded, so the previous one never flashes
-  const src = a.dataset.img; if (!src || peek.dataset.want === src) return;
-  peek.dataset.want = src; const img = new Image();
-  img.onload = () => { if (peek.dataset.want === src) { peek.src = src; peek.classList.add('on'); } };
-  img.src = src;
-});
-resEl.addEventListener('mouseleave', () => { peek.classList.remove('on'); peek.dataset.want = ''; });
-
-// PDF.js from a CDN, loaded the first time a PDF opens. Every page gets an empty sheet at once (shaped like page 1);
-// a sheet is drawn when it scrolls near and cleared again when it is far away, so long PDFs (200+ pages) stay light
-const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/';
-let pdfLib = null;
-async function renderPdf(box, url) {
-  try {
-    const pdfjs = await (pdfLib ??= import(PDFJS + 'pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return m; }));
-    const doc = await pdfjs.getDocument({ url }).promise, first = (await doc.getPage(1)).getViewport({ scale: 1 });
-    if (!box.isConnected) return doc.destroy();
-    // each page = a sheet (div) with an exact pixel height from the page's proportions; the canvas just fills it
-    // (Safari mis-sized both a bare canvas and CSS aspect-ratio here)
-    const draw = async sheet => {
-      const page = await doc.getPage(+sheet.dataset.p), base = page.getViewport({ scale: 1 });
-      sheet.style.height = sheet.clientWidth * base.height / base.width + 'px';
-      const c = sheet.firstChild, vp = page.getViewport({ scale: sheet.clientWidth * devicePixelRatio / base.width });
-      sheet.task = c.task = null;
-      c.width = vp.width; c.height = vp.height;
-      sheet.task = page.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp });
-      await sheet.task.promise.catch(() => {});
-    };
-    const io = new IntersectionObserver(entries => {
-      if (!box.isConnected) { io.disconnect(); doc.destroy(); return; }
-      for (const e of entries) {
-        const sheet = e.target;
-        if (e.isIntersecting && !sheet.task) draw(sheet);
-        else if (!e.isIntersecting && sheet.task) { sheet.task.cancel(); sheet.task = null; sheet.firstChild.width = sheet.firstChild.height = 0; }
-      }
-    }, { root: box, rootMargin: '150% 0px' });
-    let colW = null;
-    for (let i = 1; i <= doc.numPages; i++) {
-      const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.dataset.p = i;
-      sheet.appendChild(document.createElement('canvas')); box.appendChild(sheet);
-      colW ??= sheet.clientWidth;  // measured once
-      sheet.style.height = colW * first.height / first.width + 'px';
-      io.observe(sheet);
-    }
-  } catch { box.textContent = 'Could not show this PDF here. Visit opens it.'; }
-}
-
-// one resource inside the site: Are.na's picture (or the text), its type and source, and Visit to go to it
-function showRes(id) {
-  const r = resBlocks[id]; if (!r || document.body.dataset.view !== 'resitem') return;
-  const { b, url, title } = r, src = b.image?.large?.url || b.image?.display?.url;
-  for (const old of viewer.querySelectorAll('.img')) old.remove();
-  const pdf = b.attachment?.content_type === 'application/pdf';
-  // a PDF reads inside the page: PDF.js draws its pages as plain sheets, stacked and scrollable; pictures and text as before
-  viewer.insertAdjacentHTML('beforeend', pdf ? `<div class="img rpdf" data-lenis-prevent></div>`
-    : src ? `<img class="img rimg" src="${src}" alt="">` : `<div class="img rtxt">${b.content_html || title}</div>`);
-  if (pdf) renderPdf(viewer.querySelector('.rpdf'), b.attachment.url);
-  document.getElementById('itemtitle').innerHTML = title;
-  // the bottom bar is one action: Visit <site> for a link, Open <file> for a file the page can't show;
-  // a PDF is already open here, and an upload to Are.na has nowhere to go, so those get no bar
-  let host = ''; try { if (b.source?.url) host = new URL(b.source.url).hostname.replace(/^www\./, ''); } catch {}
-  const visit = document.getElementById('visit');
-  visit.href = url;
-  visit.textContent = pdf ? '' : b.attachment ? `Open ${(b.attachment.extension || 'file').toUpperCase()}` : host ? `Visit ${host}` : '';
-  document.getElementById('resbar').hidden = !visit.textContent;
 }
 
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
@@ -648,7 +495,6 @@ document.getElementById('infobtn').onclick = e => { e.currentTarget.classList.to
 document.getElementById('close').onclick = () => { location.hash = list; };
 document.getElementById('pages').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; showItem(); } };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.body.dataset.view === 'resitem') location.hash = list;
   if (!current) return;
   if (e.key === 'Escape') location.hash = list;
   if (e.key === 'ArrowRight') viewer.onclick();
@@ -675,7 +521,7 @@ if (innerWidth > 600) { scroller.scrollLeft = (scroller.scrollWidth - scroller.c
 <script>
 if (window.Lenis) {
   // page scroll (Grid, Index); leaves the shelf to its own instance
-  new Lenis({ autoRaf: true, prevent: node => node instanceof Element && !!node.closest('#scroller, .rpdf') });
+  new Lenis({ autoRaf: true, prevent: node => node instanceof Element && !!node.closest('#scroller') });
   // shelf: sideways, and a vertical wheel scrolls it sideways too
   new Lenis({ autoRaf: true, wrapper: scroller, content: track, orientation: 'horizontal', gestureOrientation: 'both' });
 } else {
