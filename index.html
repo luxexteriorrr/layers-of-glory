@@ -133,6 +133,8 @@
   body[data-view="item"] div#itembar { display: grid; justify-items: center; }
   #askbar, #pagebar { grid-area: 1 / 1; transition: opacity .4s ease-out; }
   body:not([data-info]) #askbar, body[data-info] #pagebar { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease-out, visibility 0s .4s; }
+  /* desktop: the page numbers stay put (the scan is still on screen); Enquire fades in to their right */
+  @media (min-width: 601px) { body[data-info] #pagebar { opacity: 1; visibility: visible; pointer-events: auto; } #itembar #askbar { position: absolute; left: calc(100% + 8px); top: 0; } }
   #itemtitle { max-width: min(640px, 100vw - 110px); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #pages button { box-sizing: content-box; min-width: 0.62em; text-align: center; letter-spacing: 0; }  /* every page-number pill as wide as the 3 (the 1 is narrow); no tracking, it only adds space on the right of a single digit */
   #itembar { bottom: 16px; }
