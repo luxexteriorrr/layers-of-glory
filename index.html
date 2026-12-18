@@ -146,13 +146,7 @@
   /* the caption fades in and fades out the same way (0.4s): always laid out on an item page, only their opacity changes */
   body[data-view="item"] #info { display: block; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease-out, visibility 0s .4s; }
   body[data-view="item"][data-info] #info { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .4s ease-out; }
-  /* Information open: the scan keeps clear of the list (20 + 260 wide + 20 gap = 300px). The side columns share the free space, so it stays
-     centred while there is room; otherwise the left one holds at 300px and the scan sits beside the list, shrinking to fit.
-     Its height then follows its width through the aspect-ratio set in showItem(). */
-  @media (min-width: 601px) {
-    body[data-view="item"][data-info] #viewer { grid-template-columns: minmax(300px, 1fr) auto minmax(20px, 1fr); }
-    body[data-view="item"][data-info] #viewer > .img { grid-area: 1 / 2; max-width: calc(100vw - 320px); height: auto !important; }
-  }
+  /* desktop: the scan never moves or shrinks for the information; on a wide spread the caption sits over it (18 Dec) */
   /* phone: Information replaces the scan; the same plain caption as desktop */
   @media (max-width: 600px) {
     body[data-view="item"] #info { left: 20px; right: 20px; width: auto; top: 80px; bottom: 90px; margin: 0; overflow-y: auto;
