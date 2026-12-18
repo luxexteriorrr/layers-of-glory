@@ -18,8 +18,8 @@
   .bar > span#filters, .bar > span#pages { display: contents; }
   .bar > .ind { position: absolute; z-index: 0; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); top: 3px; left: 0; height: calc(100% - 6px); width: 0; padding: 0; pointer-events: none;
     background: #fff; transition: transform .45s cubic-bezier(.2, .7, .2, 1), width .45s cubic-bezier(.2, .7, .2, 1); }
-  #infobtn.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   /* phones: never wider than the screen; tighter type and padding, and the bar scrolls sideways if it still doesn't fit */
+  .bar, .bar button { letter-spacing: 0.03em; }  /* trial 18 Dec: the pills read tight. Buttons don't inherit tracking, so they had none at all */
   .bar { box-sizing: border-box; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
   .bar::-webkit-scrollbar { display: none; }
   @media (max-width: 600px) {
@@ -27,7 +27,6 @@
     .bar > *, .bar > span > button { padding: 9px 8px 8px; }
   }
   .bar sup { font-size: 8px; line-height: 0; margin-left: 1px; vertical-align: 6px; }
-  #itemtitle { cursor: default; }
   #top { top: 16px; }
   /* bottom: how you look at the printed matter = view pill + filter pill, side by side (stacked on phones) */
   #bottom { position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
@@ -120,22 +119,15 @@
   #info { display: none; position: fixed; z-index: 2; left: 20px; top: 76px; width: 260px; font-size: 13px; line-height: 1.5; }
   #info dt { display: none; }  /* a plain caption: title, people, publisher, type, year, size... in a fixed order, no labels (18 Dec) */
   #info dd { margin: 0; }
-  @media (min-width: 601px) { #info { top: auto; bottom: 12px; line-height: 1.3; } #info dd:first-of-type { white-space: nowrap; } }  /* title on one line: it may run past the 260px column */  /* bottom left, last line level with the page numbers (18 Dec) */
+  @media (min-width: 601px) { #info, #ask { top: 50%; translate: 0 -50%; line-height: 1.3; } #info dd:first-of-type { white-space: nowrap; } }  /* trial 18 Dec: caption centred in the height on the left, the offer on the right */
+  #ask { display: none; position: fixed; z-index: 2; right: 20px; width: 260px; margin: 0; font-size: 13px; text-align: right; }
+  /* title on one line: it may run past the 260px column */  /* bottom left, last line level with the page numbers (18 Dec) */
   #itembar, #itemtop { display: none; }
   #itemtop { top: 16px; }
-  /* desktop: Information shows only while the top bar is hovered (or while it is open) */
-  @media (hover: hover) {
-    /* the bar narrows and widens without layout: its real width never changes; closed, its edges are clipped by half of
-       Information's width each side and the title and Close slide in by the same amount. Only clip-path, transform and
-       opacity animate, so the centred bar and its text don't shimmer (animating the real width did). --iw is set in JS. */
-    #itemtop { clip-path: inset(0 0 0 0); transition: clip-path .4s cubic-bezier(.2, .7, .2, 1); }
-    #itemtitle, #close { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
-    #infobtn { transition: opacity .25s ease; }
-    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) { clip-path: inset(0 calc(var(--iw, 0px) / 2) 0 calc(var(--iw, 0px) / 2)); }
-    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) #itemtitle { transform: translateX(calc(var(--iw, 0px) / 2)); }
-    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) #close { transform: translateX(calc(var(--iw, 0px) / -2)); }
-    body[data-view="item"] #itemtop:not(:hover):not(:has(#infobtn.on)) #infobtn { opacity: 0; pointer-events: none; }
-  }
+  /* item page top: one bar, the title then Close. Press the title for the information; it turns white while the information is open */
+  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  /* bottom: two pills, page numbers | Request scan, Borrow */
+  #itembar .bar { position: relative; left: auto; transform: none; }
+  #itemtitle.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
@@ -144,17 +136,20 @@
   #viewer > .img { grid-area: 1 / 1; }  /* old and new image share one cell, so they can crossfade */
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
-  body[data-view="item"][data-info] #info { display: block; }
+  /* the caption and the offer fade in and fade out the same way (0.4s): always laid out on an item page, only their opacity changes */
+  body[data-view="item"] #info, body[data-view="item"] #ask { display: block; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease-out, visibility 0s .4s; }
+  body[data-view="item"][data-info] #info, body[data-view="item"][data-info] #ask { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .4s ease-out; }
+  @media (max-width: 600px) { body[data-view="item"] #ask { display: none; } }
   /* Information open: the scan keeps clear of the list (20 + 260 wide + 20 gap = 300px). The side columns share the free space, so it stays
      centred while there is room; otherwise the left one holds at 300px and the scan sits beside the list, shrinking to fit.
      Its height then follows its width through the aspect-ratio set in showItem(). */
   @media (min-width: 601px) {
-    body[data-view="item"][data-info] #viewer { grid-template-columns: minmax(300px, 1fr) auto minmax(20px, 1fr); }
-    body[data-view="item"][data-info] #viewer > .img { grid-area: 1 / 2; max-width: calc(100vw - 320px); height: auto !important; }
+    body[data-view="item"][data-info] #viewer { grid-template-columns: minmax(300px, 1fr) auto minmax(300px, 1fr); }
+    body[data-view="item"][data-info] #viewer > .img { grid-area: 1 / 2; max-width: calc(100vw - 600px); height: auto !important; }
   }
   /* phone: Information replaces the scan; the same plain caption as desktop */
   @media (max-width: 600px) {
-    body[data-view="item"][data-info] #info { display: block; left: 20px; right: 20px; width: auto; top: 80px; bottom: 90px; margin: 0; overflow-y: auto;
+    body[data-view="item"] #info { left: 20px; right: 20px; width: auto; top: 80px; bottom: 90px; margin: 0; overflow-y: auto;
       font-size: 12px; line-height: 1.3; }  /* same size as the type in the pills */
     body[data-info] #viewer .img { display: none; }  /* not visibility: Safari left the image blank when it came back; display also replays its fade-in */
   }
@@ -169,7 +164,7 @@
   @media (hover: hover) { .cell .cover:hover { transform: translateY(-6px); } }  /* no lift on touch, as on the shelf */
   #index td { transition: background .2s; }
   @keyframes fade { from { opacity: 0; } }
-  #index, #info { animation: fade .4s ease-out; }  /* shelf and grid have their own arrival (arrive()) */
+  #index { animation: fade .4s ease-out; }  /* shelf and grid have their own arrival (arrive()) */
   /* no crossfade between images: the new one is simply there; a swiped one slides off at full strength, otherwise the old goes at once */
   #viewer .img.out:not([style*="translate:"]) { display: none; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -177,7 +172,7 @@
 </head>
 <body>
 <nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button></nav>
-<nav class="bar" id="itemtop"><span id="itemtitle"></span><button id="infobtn">Information</button><button id="close">Close</button></nav>
+<nav class="bar" id="itemtop"><button id="itemtitle"></button><button id="close">Close</button></nav>
 <div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
@@ -190,8 +185,9 @@
 </div>
 <div id="viewer"></div>
 <dl id="info"></dl>
+<p id="ask">Please get in touch to request a scan or borrow.</p>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
-<nav class="bar" id="itembar"><i class="ind"></i><span id="pages" style="display:contents"></span><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav>
+<div id="itembar"><nav class="bar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav><nav class="bar"><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav></div>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -219,9 +215,7 @@ let filter = 'All';
 const filtersEl = document.getElementById('filters');
 // move each bar's chip onto its active item; first placement (or a bar that was hidden) jumps, later ones slide
 // width of Information, rounded to an even number so half of it is a whole pixel (crisp text when the bar is closed)
-function measureInfo() { const b = document.getElementById('infobtn'); if (b.offsetWidth) document.getElementById('itemtop').style.setProperty('--iw', 2 * Math.round(b.offsetWidth / 2) + 'px'); }
 function slide() {
-  measureInfo();
   for (const bar of document.querySelectorAll('.bar')) {
     const ind = bar.querySelector('.ind'), on = [...bar.querySelectorAll('.on')].find(e => e.offsetWidth);  // first visible one (phone top bar hides Printed matter)
     if (!ind || !on || !on.offsetWidth) continue;
@@ -431,7 +425,7 @@ function setView() {
   if (current) {
     page = 0;
     document.body.removeAttribute('data-info');  // each book opens on its scan, Information closed
-    document.getElementById('infobtn').classList.remove('on');
+    document.getElementById('itemtitle').classList.remove('on');
     showItem();
   }
   slide();
@@ -459,7 +453,7 @@ function showItem() {
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
   viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;aspect-ratio:${pg.w}/${pg.h};background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
-  document.getElementById('itemtitle').textContent = it.title;
+  document.getElementById('itemtitle').textContent = it.title.replace(/\s*\([^)]*\)\s*$/, '');  // pill: the title without its bracketed part; the caption keeps the full title
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
   document.getElementById('reqscan').href = subj('scan request');
   document.getElementById('borrow').href = subj('borrow');
@@ -496,7 +490,7 @@ viewer.addEventListener('touchend', e => {
   page = (page + step + n) % n; showItem();
   shown().animate([{ translate: (dx < 0 ? 1 : -1) * innerWidth * 0.4 + 'px 0' }, { translate: '0 0' }], { duration: 350, easing: 'cubic-bezier(.2, .7, .2, 1)' });
 });
-document.getElementById('infobtn').onclick = e => { e.currentTarget.classList.toggle('on', document.body.toggleAttribute('data-info')); };
+document.getElementById('itemtitle').onclick = e => { e.currentTarget.classList.toggle('on', document.body.toggleAttribute('data-info')); };
 document.getElementById('close').onclick = () => { location.hash = list; };
 document.getElementById('pages').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; showItem(); } };
 addEventListener('keydown', e => {
