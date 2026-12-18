@@ -129,6 +129,7 @@
   #itembar .bar { position: relative; left: auto; transform: none; }
   #itemtitle.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
+  #pages button { box-sizing: content-box; min-width: 0.62em; text-align: center; letter-spacing: 0; }  /* every page-number pill as wide as the 3 (the 1 is narrow); no tracking, it only adds space on the right of a single digit */
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
   html:has(> body[data-view="item"]) { overflow: hidden; }  /* the list underneath can't scroll while a book is open */
