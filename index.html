@@ -32,12 +32,12 @@
   #bottom { position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
   #bottom .bar { position: relative; left: auto; transform: none; }
   /* phone: one pill that swaps: Shelf Stack Grid Filter <-> the filters; choosing one swaps back */
-  /* phone: the views live in the top bar (in place of Printed matter while you're in it); the bottom keeps only the filters */
+  /* phone: the views live in the top bar in place of Printed matter; the bottom keeps only the filters */
   #fbtn, #top .pv { display: none; }
   @media (max-width: 600px) {
     #views { display: none; }
-    body:is([data-view="shelf"], [data-view="stack"], [data-view="grid"]) #top .pv { display: block; }
-    body:is([data-view="shelf"], [data-view="stack"], [data-view="grid"]) #top [data-view="matter"] { display: none; }
+    #top .pv { display: block; }  /* always: with Resources gone there is nothing to switch to, so the bar stays the same on the Layers of Glory page too (18 Dec) */
+    #top [data-view="matter"] { display: none; }
   }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* iPhone: no auto-enlarged lines */
