@@ -32,13 +32,8 @@
   #bottom { position: fixed; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
   #bottom .bar { position: relative; left: auto; transform: none; }
   /* phone: one pill that swaps: Shelf Stack Grid Filter <-> the filters; choosing one swaps back */
-  /* phone: the views live in the top bar in place of Printed matter; the bottom keeps only the filters */
-  #fbtn, #top .pv { display: none; }
-  @media (max-width: 600px) {
-    #views { display: none; }
-    #top .pv { display: block; }  /* always: with Resources gone there is nothing to switch to, so the bar stays the same on the Layers of Glory page too (18 Dec) */
-    #top [data-view="matter"] { display: none; }
-  }
+  /* the views live in the top bar on every screen: Layers of Glory | Shelf | Stack | Grid; the bottom keeps only the filters (18 Dec) */
+  #fbtn, #views { display: none; }  /* shortcut: the old bottom view bar stays in the page, hidden, because the filter code still refers to it; delete both together */
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }  /* iPhone: no auto-enlarged lines */
   html, body { overscroll-behavior: none; }  /* no bounce or pull-to-refresh: the bounce dragged the fixed bars with it (7 Dec) */
@@ -171,7 +166,7 @@
 </style>
 </head>
 <body>
-<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button></nav>
+<nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button></nav>
 <nav class="bar" id="itemtop"><button id="itemtitle"></button><button id="close">Close</button></nav>
 <div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
