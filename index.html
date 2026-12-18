@@ -450,6 +450,7 @@ function showItem() {
   document.getElementById('itemtitle').textContent = [it.title.replace(/\s*\([^)]*\)\s*$/, ''), it.author || it.publisher].filter(Boolean).join(', ');  // pill: title without its bracketed part, then the author (publisher if there is none); the caption keeps the full title
   // have the neighbouring pages ready, so a swipe never slides in an image that is still loading
   for (const d of [1, -1]) { const nb = all[(page + d + all.length) % all.length]; if (nb.img) new Image().src = nb.img; }
+  for (const pg2 of all) if (pg2.img) new Image().src = pg2.img.replace(/\/(web|grid)\//, '/tiny/');  // and the tiny version of every page (about 1 KB each), so there is always something to show at once
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
   document.getElementById('enquire').href = subj('enquiry');
   // shortcut: placeholder metadata until the real catalogue exists
