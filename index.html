@@ -125,9 +125,11 @@
   #itembar, #itemtop { display: none; }
   #itemtop { top: 16px; }
   /* item page top: one bar, the title then Close. Press the title for the information; it turns white while the information is open */
-  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  /* bottom: two pills, page numbers | Enquire (one ask for a scan or a loan) */
+  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  /* bottom: the page numbers alone */
   #itembar .bar { position: relative; left: auto; transform: none; }
   #itemtitle.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+  /* next to the title: Close while you look at the scans, Enquire while the information is open (Close there read as 'close the information') */
+  body:not([data-info]) #enquire, body[data-info] #close { display: none; }
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #pages button { box-sizing: content-box; min-width: 0.62em; text-align: center; letter-spacing: 0; }  /* every page-number pill as wide as the 3 (the 1 is narrow); no tracking, it only adds space on the right of a single digit */
   #itembar { bottom: 16px; }
@@ -173,7 +175,7 @@
 </head>
 <body>
 <nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button></nav>
-<nav class="bar" id="itemtop"><button id="itemtitle"></button><button id="close">Close</button></nav>
+<nav class="bar" id="itemtop"><button id="itemtitle"></button><button id="close">Close</button><a id="enquire">Enquire</a></nav>
 <div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
@@ -188,7 +190,7 @@
 <dl id="info"></dl>
 <p id="ask">Please get in touch to request a scan or borrow.</p>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
-<div id="itembar"><nav class="bar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav><nav class="bar"><a id="enquire">Enquire</a></nav></div>
+<div id="itembar"><nav class="bar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav></div>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
