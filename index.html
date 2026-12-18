@@ -19,7 +19,7 @@
   .bar > .ind { position: absolute; z-index: 0; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); top: 3px; left: 0; height: calc(100% - 6px); width: 0; padding: 0; pointer-events: none;
     background: #fff; transition: transform .45s cubic-bezier(.2, .7, .2, 1), width .45s cubic-bezier(.2, .7, .2, 1); }
   /* phones: never wider than the screen; tighter type and padding, and the bar scrolls sideways if it still doesn't fit */
-  .bar, .bar button { letter-spacing: 0.03em; }  /* trial 18 Dec: the pills read tight. Buttons don't inherit tracking, so they had none at all */
+  @media (min-width: 601px) { .bar, .bar button { letter-spacing: 0.03em; } }  /* trial 18 Dec: the pills read tight on desktop (buttons don't inherit tracking, so they had none). Phone stays untracked */
   .bar { box-sizing: border-box; max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
   .bar::-webkit-scrollbar { display: none; }
   @media (max-width: 600px) {
@@ -448,7 +448,7 @@ const pages = it => [
 ];
 function showItem() {
   const it = current, all = pages(it), pg = all[page];
-  const k = Math.min(innerWidth * 0.86 / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale
+  const k = Math.min(innerWidth * (innerWidth <= 600 && pg.w > pg.h ? 0.94 : 0.86) / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale; on phone a spread runs a little wider (18 Dec)
   // crossfade: the old image fades out under the new one, then goes
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
   viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;aspect-ratio:${pg.w}/${pg.h};background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
