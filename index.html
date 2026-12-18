@@ -99,7 +99,7 @@
   #about p + p::before { content: ' '; }
   #about a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
   /* full width, the text sits at the bottom of the screen (desktop and phone) */
-  @media (max-width: 600px) { html body[data-view="about"] #about { padding: 0 20px 16px; max-height: calc(100svh - 80px); overflow-y: auto; } }  /* phone: scrolls inside if it ever outgrows the screen, never under the top bar */
+  @media (max-width: 600px) { html body[data-view="about"] #about { font-size: 12px; padding: 0 20px 16px; max-height: calc(100svh - 80px); overflow-y: auto; } }  /* phone: scrolls inside if it ever outgrows the screen, never under the top bar */
   html body[data-view="about"] #about { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; }
   @media (min-width: 601px) { html body[data-view="about"] #about { padding: 0 40px 16px; }  /* 16px to the bottom edge, the same as the nav to the top */  /* fixed, not flex: flex would break the running text into blocks */ }
   body[data-view="about"] #about { display: block; animation: fade .4s ease-out; }
@@ -114,7 +114,7 @@
   #info { display: none; position: fixed; z-index: 2; left: 20px; top: 76px; width: 260px; font-size: 13px; line-height: 1.5; }
   #info dt { display: none; }  /* a plain caption: title, people, publisher, type, year, size... in a fixed order, no labels (18 Dec) */
   #info dd { margin: 0; }
-  @media (min-width: 601px) { #info { top: 50%; translate: 0 -50%; line-height: 1.3; } #info dd:first-of-type { white-space: nowrap; } }  /* trial 18 Dec: caption centred in the height on the left */
+  @media (min-width: 601px) { #info { top: 50%; translate: 0 -50%; line-height: 1.35; } #info dd:first-of-type { white-space: nowrap; } }  /* trial 18 Dec: caption centred in the height on the left */
   /* title on one line: it may run past the 260px column */  /* bottom left, last line level with the page numbers (18 Dec) */
   #itembar, #itemtop { display: none; }
   #itemtop { top: 16px; }
@@ -145,7 +145,7 @@
   /* phone: Information replaces the scan; the same plain caption as desktop */
   @media (max-width: 600px) {
     body[data-view="item"] #info { left: 20px; right: 20px; width: auto; top: 80px; bottom: 90px; margin: 0; overflow-y: auto;
-      font-size: 12px; line-height: 1.3; }  /* same size as the type in the pills */
+      font-size: 12px; line-height: 1.35; }  /* same size as the type in the pills; line height as the About text */
     body[data-info] #viewer .img { display: none; }  /* not visibility: Safari left the image blank when it came back; display also replays its fade-in */
   }
   /* motion: CSS only, transform + opacity, off for reduced motion */
