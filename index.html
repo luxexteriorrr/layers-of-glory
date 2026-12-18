@@ -125,7 +125,7 @@
   #itembar, #itemtop { display: none; }
   #itemtop { top: 16px; }
   /* item page top: one bar, the title then Close. Press the title for the information; it turns white while the information is open */
-  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  /* bottom: two pills, page numbers | Request scan, Borrow */
+  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  /* bottom: two pills, page numbers | Enquire (one ask for a scan or a loan) */
   #itembar .bar { position: relative; left: auto; transform: none; }
   #itemtitle.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
@@ -181,14 +181,14 @@
 <table id="index"></table>
 <div id="about">
   <p>Layers of Glory is an ongoing project sharing a collection of printed matter: books, magazines, ephemera and type specimens, gathered over years of study and work.</p>
-  <p>Anything on the shelf can be asked about. Request a scan of a few pages or a whole item, or borrow it for a small fee, from the buttons on each item’s page.</p>
+  <p>Anything on the shelf can be asked about. Request a scan of a few pages or a whole item, or borrow it for a small fee, from the Enquire button on each item’s page.</p>
   <p>Made by Kirill Konstantinov, a graphic designer based in London. <a href="https://kirillkonstantinov.com" target="_blank" rel="noopener">kirillkonstantinov.com</a></p>
 </div>
 <div id="viewer"></div>
 <dl id="info"></dl>
 <p id="ask">Please get in touch to request a scan or borrow.</p>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
-<div id="itembar"><nav class="bar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav><nav class="bar"><a id="reqscan">Request scan</a><a id="borrow">Borrow</a></nav></div>
+<div id="itembar"><nav class="bar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav><nav class="bar"><a id="enquire">Enquire</a></nav></div>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -456,8 +456,7 @@ function showItem() {
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = it.title.replace(/\s*\([^)]*\)\s*$/, '');  // pill: the title without its bracketed part; the caption keeps the full title
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
-  document.getElementById('reqscan').href = subj('scan request');
-  document.getElementById('borrow').href = subj('borrow');
+  document.getElementById('enquire').href = subj('enquiry');
   // shortcut: placeholder metadata until the real catalogue exists
   document.getElementById('info').innerHTML = [
     ['Title', it.title], ['Author', it.author], ['Designer', it.designer], ['Publisher', it.publisher],
