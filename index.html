@@ -129,8 +129,10 @@
   #itembar .bar { position: relative; left: auto; transform: none; }
   #itemtitle.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
   /* bottom: the page numbers while you look at the scans, Enquire in their place while the information is open */
-  body:not([data-info]) #askbar, body[data-info] #pagebar { display: none; }
-  #askbar, #pagebar { animation: fade .4s ease-out; }
+  /* both sit in the same spot and crossfade (0.4s, like the caption) */
+  body[data-view="item"] div#itembar { display: grid; justify-items: center; }
+  #askbar, #pagebar { grid-area: 1 / 1; transition: opacity .4s ease-out; }
+  body:not([data-info]) #askbar, body[data-info] #pagebar { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease-out, visibility 0s .4s; }
   #itemtitle { max-width: min(640px, 100vw - 110px); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #pages button { box-sizing: content-box; min-width: 0.62em; text-align: center; letter-spacing: 0; }  /* every page-number pill as wide as the 3 (the 1 is narrow); no tracking, it only adds space on the right of a single digit */
   #itembar { bottom: 16px; }
