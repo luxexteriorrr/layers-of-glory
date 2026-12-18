@@ -140,7 +140,7 @@
   .bar button { cursor: pointer; }
   html:has(> body[data-view="item"]) { overflow: hidden; }  /* the list underneath can't scroll while a book is open */
   body[data-view="item"] #viewer { display: grid; place-items: center; touch-action: none; }  /* every touch on a book page is ours: no page scroll or bounce under it (that moved the image and the bars) */
-  #viewer > .img { grid-area: 1 / 1; }  /* old and new image share one cell, so they can crossfade */
+  #viewer > .img { grid-area: 1 / 1; will-change: translate; }  /* own layer: a drag only moves it, never repaints the scan */  /* old and new image share one cell, so they can crossfade */
   body[data-view="item"] #itembar, body[data-view="item"] #itemtop { display: flex; }
   body[data-view="item"] #bottom, body[data-view="item"] #top { display: none; }
   /* the caption fades in and fades out the same way (0.4s): always laid out on an item page, only their opacity changes */
@@ -453,6 +453,8 @@ function showItem() {
   viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;aspect-ratio:${pg.w}/${pg.h};background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
   document.getElementById('itemtitle').textContent = [it.title.replace(/\s*\([^)]*\)\s*$/, ''), it.author || it.publisher].filter(Boolean).join(', ');  // pill: title without its bracketed part, then the author (publisher if there is none); the caption keeps the full title
+  // have the neighbouring pages ready, so a swipe never slides in an image that is still loading
+  for (const d of [1, -1]) { const nb = all[(page + d + all.length) % all.length]; if (nb.img) new Image().src = nb.img; }
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
   document.getElementById('enquire').href = subj('enquiry');
   // shortcut: placeholder metadata until the real catalogue exists
@@ -466,13 +468,16 @@ function showItem() {
 }
 viewer.onclick = () => { if (!current) return; page = (page + 1) % pages(current).length; showItem(); };
 // phone: swipe the image sideways; it follows the finger, past 50px it slides off and the next one slides in
-let sx = null, sy = 0, dx = 0;
+let sx = null, sy = 0, dx = 0, lock = '', raf = 0;  // lock: the drag's direction, decided once; raf: one move per frame
 const shown = () => viewer.querySelector('.img:not(.out)');
-viewer.addEventListener('touchstart', e => { if (!current) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; shown().style.transition = 'none'; }, { passive: true });
+viewer.addEventListener('touchstart', e => { if (!current) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; lock = ''; shown().style.transition = 'none'; }, { passive: true });
 viewer.addEventListener('touchmove', e => {
   if (sx === null) return;
-  dx = e.touches[0].clientX - sx;
-  if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) shown().style.translate = dx + 'px 0';
+  const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+  if (!lock && Math.abs(mx) + Math.abs(my) > 6) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';  // decided once: a wobbling finger no longer makes the image stop and start
+  if (lock !== 'x') return;
+  dx = mx;
+  raf ||= requestAnimationFrame(() => { raf = 0; const img = shown(); if (img && sx !== null) img.style.translate = dx + 'px 0'; });
 }, { passive: true });
 const snapBack = () => { const img = shown(); sx = null; if (!img) return;
   img.style.transition = 'translate .35s cubic-bezier(.2, .7, .2, 1), opacity .35s ease-out'; img.style.translate = ''; };
