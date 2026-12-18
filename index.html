@@ -8,6 +8,7 @@
   /* type: Zerko 13px sentence case in the nav, counts on filters */
   /* Zerko Grotesk v3 (27 Nov build from the site's /zerko/ page) */
   @font-face { font-family: Zerko; src: url(fonts/zerko-v3-regular.woff2) format('woff2'); font-display: block; }
+  @font-face { font-family: Zerko; font-weight: 500; src: url(fonts/zerko-v3-medium.woff2) format('woff2'); font-display: block; }  /* Regular and Medium are the trial release 0.900 web fonts (9 Dec) */
   html, body { margin: 0; height: 100%; background: #fff; color: #000; font: 11px/1 Zerko, Helvetica, Arial, sans-serif; letter-spacing: 0.01em; }
   /* nav: one neutral grey pill per bar; a white chip slides behind the type to the active item (type never changes colour) */
   .bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; padding: 3px; font-size: 13px;
@@ -69,7 +70,7 @@
   .cell .cover { align-self: end; }
   .cell .cover { box-sizing: border-box; overflow: hidden; max-width: 100%; }  /* a cover wider than its column shrinks, keeping its proportions */
   /* every caption is the same height (2-line name, 1-line author), so covers share a bottom line and names start level across a row */
-  .cell p { width: 100%; margin: 12px 0 var(--rowgap, 72px); font-size: 12px; line-height: 1.35; text-align: center; color: #777; }
+  .cell p { width: 100%; margin: 12px 0 var(--rowgap, 72px); font-size: 13px; line-height: 1.35; text-align: center; color: #777; }
   .cell p span { color: #000; }  /* name in black, the rest grey */
   .cell p i { display: block; font-style: normal; }
   body[data-view="grid"] #grid { display: grid; }
@@ -82,7 +83,7 @@
           white-space: nowrap; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity .5s ease; }
   body[data-view="grid"] #scroller, body[data-view="index"] #scroller { display: none; }
   /* index view: plain text list */
-  #index { display: none; width: 100%; border-collapse: collapse; margin: 100px 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  #index { display: none; width: 100%; border-collapse: collapse; margin: 100px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
   /* index columns: fixed shares of the width, 40px margins like the grid; long text is cut with an ellipsis */
   #index { table-layout: fixed; }
   #index td { padding: 9px 16px 8px; border-top: 1px solid #e5e5e5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
@@ -93,7 +94,7 @@
   @media (max-width: 600px) {
     #index td:first-child { padding-left: 20px; } #index td:last-child { padding-right: 20px; }
     #index td:nth-child(3), #index td:nth-child(6), #index td:nth-child(7) { display: none; }
-    #index td:nth-child(1) { width: 16%; } #index td:nth-child(2) { width: 46%; } #index td:nth-child(4) { width: 22%; } #index td:nth-child(5) { width: 16%; }
+    #index td:nth-child(1) { width: 15%; } #index td:nth-child(2) { width: 43%; } #index td:nth-child(4) { width: 22%; } #index td:nth-child(5) { width: 20%; }  /* year column wide enough for 'c. 1958' at 13px */
   }
   #index tr { cursor: pointer; }
   @media (hover: hover) { #index tr:hover td { background: #f2f2f2; } }
@@ -116,10 +117,12 @@
   #viewer .img { box-sizing: border-box; padding: 14px; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1.4; overflow: hidden; }
   /* placeholder spread: two pages with grey text lines and a gutter */
   #viewer .spread { background: repeating-linear-gradient(#f4f2ec 0 10px, #ddd 10px 13px) content-box, linear-gradient(90deg, transparent 49.8%, #ccc 49.8% 50.2%, transparent 50.2%), #f4f2ec; padding: 9% 7%; }
-  #info { display: none; position: fixed; z-index: 2; left: 20px; top: 76px; width: 260px; line-height: 1.5; }
-  #info dt { text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  #info { display: none; position: fixed; z-index: 2; left: 20px; top: 76px; width: 260px; font-size: 13px; line-height: 1.5; }
+  #info dt { text-transform: uppercase; letter-spacing: 0.08em; }
   #info dd { margin: 0 0 10px; }
+  @media (min-width: 601px) { #info { top: auto; bottom: 12px; line-height: 1.3; } #info dt { display: none; } #info dd { margin: 0; } #info dd:first-of-type { white-space: nowrap; } }  /* title on one line: it may run past the 260px column */  /* trial 18 Dec: bottom left, last line level with the page-number pill */
   #itembar, #itemtop { display: none; }
+  #reqscan, #borrow { display: none !important; }  /* hidden for now (18 Dec); remove this line to bring Request scan and Borrow back */
   #itemtop { top: 16px; }
   /* desktop: Information shows only while the top bar is hovered (or while it is open) */
   @media (hover: hover) {
@@ -264,8 +267,8 @@ const real = [
   { n: '20', h: 254.3, t: 16.4, w: 263.3, cover: true, meta: { title: 'Type Sign Symbol', author: 'Adrian Frutiger', publisher: 'ABC Verlag, Zürich', year: 1980, pages: 151 } },
   { n: '23', h: 227.5, t: 7.3, w: 152.3, cover: true, meta: { title: 'Typographia polyglotta: A comparative study in multilingual typesetting', author: 'George Sadek, Maxim Zhukov', publisher: 'ATypI / The Cooper Union', year: 1997 } },
   { n: '04', kind: 'Specimen', h: 264.5, t: 1.5, w: 191.5, cover: true, spine: false, bg: '#3187ad', meta: { title: 'Folio', publisher: 'Bauer Type Foundry, Frankfurt am Main', year: 'c. 1958', printing: 'Printed in West Germany' } },  // undated: Folio released 1957, address pre-dates West German postcodes (1962)
-  { n: '19', kind: 'Specimen', h: 295.9, t: 2, w: 209.1, cover: true, spine: false, bg: '#1e7ca6', meta: { title: 'Concorde Nova (Berthold exklusiv, Probe 017)', publisher: 'H. Berthold AG', year: 1983 } },
-  { n: '03', h: 245.2, t: 18.4, w: 174.9, cover: true, meta: { title: 'Русский типографский шрифт', author: 'А. Г. Шицгал', publisher: 'Книга, Москва', year: 1985, edition: '2-е издание, исправленное и дополненное' } },
+  { n: '19', kind: 'Specimen', h: 295.9, t: 2, w: 209.1, cover: true, spine: false, bg: '#1e7ca6', shadow: [245.9, 332.3], spreads: [[463.9, 341.4], [468.2, 345.8]], back: [245.4, 333.0], meta: { title: 'Concorde Nova (Berthold exklusiv, Probe 017)', publisher: 'H. Berthold AG', year: 1983 } },
+  { n: '03', h: 249.5, t: 18.4, w: 180.7, cover: true, shadow: [215.3, 284.0], spreads: [[381.3, 288.0], [394.5, 287.2], [395.8, 287.4], [395.0, 287.2]], meta: { title: 'Русский типографский шрифт', author: 'А. Г. Шицгал', publisher: 'Книга, Москва', year: 1985, edition: '2-е издание, исправленное и дополненное' } },
   { n: '09', h: 258.2, t: 26.5, w: 211.4, cover: true, meta: { title: 'Современный шрифт', author: 'Виллу Тоотс', publisher: 'Книга, Москва', year: 1966 } },
   { n: '11', h: 332.7, t: 8, w: 267.2, cover: true, spine: false, bg: '#fcd656', fg: '#111', meta: { title: 'Шрифт: альбом-пособие', author: 'О. В. Снарский', publisher: 'Реклама', year: 1970 } },
   { n: '24', h: 215.9, t: 18.9, w: 163.8, cover: true, meta: { title: 'Шрифт в наглядной агитации', author: 'С. И. Смирнов', publisher: 'Плакат, Москва', year: 1987 } },
@@ -308,7 +311,10 @@ real.forEach((r, i) => { const n = r.n;  // n = the scan's file number, so the l
   items[i] ||= placeholder(i);  // the list outgrew the 40 placeholder slots
   Object.assign(items[i], { kind: r.kind || 'Book', h: r.h, t: r.t, meta: r.meta },
     r.spine !== false && { spine: `scans/web/${n}-spine.webp`, spineFlat: `scans/web/${n}-spine-flat.webp` }, r.bg && { bg: r.bg, fg: r.fg || '#fff' },
-    r.w && { w: r.w }, r.cover && { cover: `scans/web/${n}-cover.webp` }); });
+    r.w && { w: r.w }, r.cover && { cover: `scans/web/${n}-cover.webp` },
+    r.shadow && { shadow: { w: r.shadow[0], h: r.shadow[1], cls: '', text: '', img: `scans/web/${n}-cover-shadow.webp` } },  // shadow: [w, h] in mm of the cover scan kept on white with its shadow (item view only)
+    r.back && { back: { w: r.back[0], h: r.back[1], cls: '', text: '', img: `scans/web/${n}-back.webp` } },  // back: [w, h] in mm of the back-cover scan, shown last in the item view
+    r.spreads && { spreads: r.spreads.map(([w, h], k) => ({ w, h, cls: '', text: '', img: `scans/web/${n}-spread-${k + 1}.webp` })) }); });  // spreads: [width, height] in mm of each scanned spread, files NN-spread-1…
 drawFilters();  // counts again, now that the real list may be longer than the placeholders
 // a scan as a background, with its 48px copy painted underneath: shows instantly (soft, enlarged), the sharp one covers it once loaded
 const scan = src => `url(${src}) center / 100% 100%, url(${src.replace(/\/(web|grid)\//, '/tiny/')}) center / 100% 100%`;
@@ -443,9 +449,10 @@ function setView() {
 // Item view. shortcut: placeholder images (cover, spine, three spreads); real ones = the scans.
 const viewer = document.getElementById('viewer');
 const pages = it => [
-  { w: it.w, h: it.h, cls: '', text: it.cover ? '' : `${it.title}<br>${it.kind}`, img: it.cover },
-  { w: Math.max(it.t, 1.5), h: it.h, cls: '', text: '', img: it.spine },
-  ...[1, 2, 3].map(() => ({ w: it.w * 2, h: it.h, cls: 'spread', text: '' })),
+  it.shadow || { w: it.w, h: it.h, cls: '', text: it.cover ? '' : `${it.title}<br>${it.kind}`, img: it.cover },
+  ...(it.cover && !it.spine ? [] : [{ w: Math.max(it.t, 1.5), h: it.h, cls: '', text: '', img: it.spine }]),  // scanned items with no spine (spine: false) get no spine page
+  ...(it.spreads || [1, 2, 3].map(() => ({ w: it.w * 2, h: it.h, cls: 'spread', text: '' }))),  // scanned spreads, or three placeholders
+  ...(it.back ? [it.back] : []),
 ];
 function showItem() {
   const it = current, all = pages(it), pg = all[page];
