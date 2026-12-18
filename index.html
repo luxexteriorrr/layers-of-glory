@@ -125,12 +125,13 @@
   #itembar, #itemtop { display: none; }
   #itemtop { top: 16px; }
   /* item page top: one bar, the title then Close. Press the title for the information; it turns white while the information is open */
-  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  /* bottom: the page numbers alone */
+  #itembar { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); gap: 8px; }  
   #itembar .bar { position: relative; left: auto; transform: none; }
   #itemtitle.on { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
-  /* next to the title: Close while you look at the scans, Enquire while the information is open (Close there read as 'close the information') */
-  body:not([data-info]) #enquire, body[data-info] #close { display: none; }
-  #itemtitle { max-width: min(420px, 50vw); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
+  /* bottom: the page numbers while you look at the scans, Enquire in their place while the information is open */
+  body:not([data-info]) #askbar, body[data-info] #pagebar { display: none; }
+  #askbar, #pagebar { animation: fade .4s ease-out; }
+  #itemtitle { max-width: min(640px, 100vw - 110px); overflow: hidden; text-overflow: ellipsis; }  /* long names (file names) are cut, so the top bar stays a bar */
   #pages button { box-sizing: content-box; min-width: 0.62em; text-align: center; letter-spacing: 0; }  /* every page-number pill as wide as the 3 (the 1 is narrow); no tracking, it only adds space on the right of a single digit */
   #itembar { bottom: 16px; }
   .bar button { cursor: pointer; }
@@ -175,7 +176,7 @@
 </head>
 <body>
 <nav class="bar" id="top"><i class="ind"></i><button data-view="about">Layers of Glory</button><button data-view="matter">Printed matter</button><button class="pv" data-view="shelf">Shelf</button><button class="pv" data-view="stack">Stack</button><button class="pv" data-view="grid">Grid</button></nav>
-<nav class="bar" id="itemtop"><button id="itemtitle"></button><button id="close">Close</button><a id="enquire">Enquire</a></nav>
+<nav class="bar" id="itemtop"><button id="itemtitle"></button><button id="close">Close</button></nav>
 <div id="bottom"><nav class="bar" id="views"><i class="ind"></i><button data-view="shelf">Shelf</button><button data-view="stack">Stack</button><button data-view="grid">Grid</button><button id="fbtn">Filter</button></nav><nav class="bar" id="filtbar"><i class="ind"></i><span id="filters" style="display:contents"></span></nav></div>
 <div id="scroller"><div id="track"><div id="stage"></div></div></div>
 <div id="grid"></div>
@@ -190,7 +191,7 @@
 <dl id="info"></dl>
 <p id="ask">Please get in touch to request a scan or borrow.</p>
 <!-- shortcut: mailto with no address yet; becomes a form or a real inbox later -->
-<div id="itembar"><nav class="bar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav></div>
+<div id="itembar"><nav class="bar" id="pagebar"><i class="ind"></i><span id="pages" style="display:contents"></span></nav><nav class="bar" id="askbar"><a id="enquire">Enquire</a></nav></div>
 <script>
 // Placeholder items in mm: h = height, t = spine thickness, w = cover width.
 // shortcut: random placeholders, replace with real scans (spine + cover at one DPI) once they exist.
@@ -456,7 +457,7 @@ function showItem() {
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
   viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;aspect-ratio:${pg.w}/${pg.h};background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
   document.getElementById('pages').innerHTML = all.map((_, i) => `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i + 1}</button>`).join('');
-  document.getElementById('itemtitle').textContent = it.title.replace(/\s*\([^)]*\)\s*$/, '');  // pill: the title without its bracketed part; the caption keeps the full title
+  document.getElementById('itemtitle').textContent = [it.title.replace(/\s*\([^)]*\)\s*$/, ''), it.author || it.publisher].filter(Boolean).join(', ');  // pill: title without its bracketed part, then the author (publisher if there is none); the caption keeps the full title
   const subj = what => `mailto:?subject=${encodeURIComponent(`Layers of Glory: ${what} — ${it.title}`)}`;
   document.getElementById('enquire').href = subj('enquiry');
   // shortcut: placeholder metadata until the real catalogue exists
