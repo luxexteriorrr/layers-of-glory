@@ -442,7 +442,8 @@ const pages = it => [
 ];
 function showItem() {
   const it = current, all = pages(it), pg = all[page];
-  const k = Math.min(innerWidth * (innerWidth <= 600 && pg.w > pg.h ? 0.94 : 0.86) / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale; on phone a spread runs a little wider (18 Dec)
+  const tablet = innerWidth > 600 && innerWidth <= 1100;
+  const k = Math.min(innerWidth * (innerWidth <= 600 && pg.w > pg.h ? 0.94 : tablet && pg.h > pg.w ? 0.7 : 0.86) / pg.w, (innerHeight - 180) / pg.h);  // fit, not true scale; on phone a spread runs a little wider (18 Dec); on a portrait tablet a cover would nearly fill the screen, so it stops at 70% of the width (29 Dec)
   // crossfade: the old image fades out under the new one, then goes
   for (const old of viewer.querySelectorAll('.img:not(.out)')) { old.classList.add('out'); setTimeout(() => old.remove(), 400); }
   viewer.insertAdjacentHTML('beforeend', `<div class="img ${pg.cls}" style="width:${pg.w * k}px;height:${pg.h * k}px;aspect-ratio:${pg.w}/${pg.h};background-color:${pg.cls ? '' : it.bg};color:${it.fg};${pg.img ? `background:${scan(pg.img)}` : ''}">${pg.text}</div>`);
